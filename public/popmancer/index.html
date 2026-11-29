@@ -160,7 +160,7 @@ const SKINS = [
   { id: 'fogo',   name: 'Mago de Fogo',  price: 100, body: '#e8590c', legs: '#3b2a1a', hat: '#c92a2a', style: 'wizard',   sn: 'Mago Fogo', skin: '#ffd1a1', perk: { name: 'Brasas', lines: ['Ao estourar um slime, brasas', 'estouram slimes pequenos por perto.', 'Fogo e Meteoros causam 2 de dano.'] } },
   { id: 'bruxa',  name: 'Bruxa',      price: 200, body: '#862e9c', legs: '#1a1a1a', hat: '#2b1b33', style: 'witch',    skin: '#c5f6a8', perk: { name: 'Poções Duradouras', lines: ['Escudo, nevasca e relógio', 'duram 50% mais tempo.'] } },
   { id: 'druida', name: 'Druida',     price: 300, body: '#2b8a3e', legs: '#4a3520', hat: '#8ce99a', style: 'druid',    skin: '#ffd1a1', perk: { name: 'Pés de Raiz', lines: ['Imune à gosma: ela nunca', 'te deixa lento.'] } },
-  { id: 'necro',  name: 'Necromante', price: 400, body: '#343a40', legs: '#15151a', hat: '#212529', style: 'hood',     skin: '#ced4da', perk: { name: 'Pacto Sombrio', lines: ['Começa cada fase com escudo de 5s', 'e revive 1 vez por fase.'] } },
+  { id: 'necro',  name: 'Necromante', price: 400, body: '#343a40', legs: '#15151a', hat: '#212529', style: 'hood',     skin: '#ced4da', start: 'sticky', perk: { name: 'Pacto Sombrio', lines: ['Começa cada fase com escudo de 5s', 'e revive 1 vez por fase.', 'Começa com Raio Persistente.'] } },
   { id: 'arqui',  name: 'Arquimago',  price: 800, body: '#f1f3f5', legs: '#7a5a1a', hat: '#ffd43b', style: 'archmage', skin: '#ffd1a1', perk: { name: 'Arcano Veloz', lines: ['Magias 25% mais rápidas', 'e recarga 20% menor.'] } },
   { id: 'crio', name: 'Mago do Gelo', price: 350, body: '#4dabf7', legs: '#2b3a55', hat: '#a5d8ff', style: 'wizard', sn: 'Mago Gelo', skin: '#e7f5ff', perk: { name: 'Toque Congelante', lines: ['Slimes atingidos ficam 30% mais', 'lentos por 2 segundos.', 'Nevasca dura 50% a mais.'] } },
   { id: 'eletro', name: 'Mago do Raio', price: 550, body: '#fcc419', legs: '#3b2a1a', hat: '#e8590c', style: 'wizard', sn: 'Mago Raio', skin: '#ffd1a1', perk: { name: 'Choque em Cadeia', lines: ['15% de chance do disparo atingir', 'também um slime próximo.', 'Tempestade causa 2 de dano.'] } },
@@ -169,7 +169,7 @@ const SKINS = [
   { id: 'ilu', name: 'Ilusionista', price: 450, body: '#e599f7', legs: '#4a2a5a', hat: '#9c36b5', style: 'archmage', skin: '#ffd1a1', perk: { name: 'Reflexo Arcano', lines: ['15% de chance de evitar um golpe', 'sem perder a vida.', 'Visitantes ficam 50% mais tempo.'] } },
   { id: 'crono', name: 'Cronomago', price: 500, body: '#12b886', legs: '#14302a', hat: '#63e6be', style: 'wizard', skin: '#ffd1a1', perk: { name: 'Tempo Distorcido', lines: ['Começa cada fase com +15 s de tempo.', 'O efeito do relógio dura 50% mais.'] } },
   { id: 'alqui', name: 'Alquimista', price: 650, body: '#fd7e14', legs: '#2b1b33', hat: '#5f3dc4', style: 'witch', skin: '#ffd1a1', perk: { name: 'Mistura Explosiva', lines: ['Explosões de slimes laranja estouram', 'os slimes num raio 25% maior.', 'Visitantes dão o dobro de moedas.'] } },
-  { id: 'sombra', name: 'Mago Sombra', price: 600, body: '#3b2f63', legs: '#15101f', hat: '#1a1330', style: 'hood', skin: '#b8b8d0', start: 'sticky', perk: { name: 'Passo das Sombras', lines: ['Aumenta em 20% a velocidade', 'de movimentação.', 'Começa com Raio Persistente.'] } },
+  { id: 'sombra', name: 'Mago Sombra', price: 600, body: '#3b2f63', legs: '#15101f', hat: '#1a1330', style: 'hood', skin: '#b8b8d0', start: 'sticky', perk: { name: 'Passo das Sombras', lines: ['Aumenta em 30% a velocidade', 'de movimentação.', 'Começa com Raio Persistente.'] } },
   { id: 'lumi', name: 'Clérigo da Luz', price: 650, body: '#fff3bf', legs: '#7a5a1a', hat: '#fab005', style: 'wizard', sn: 'Clérigo Luz', skin: '#ffe8cc', perk: { name: 'Luz Purificadora', lines: ['Ao estourar um slime, 10% de chance', 'de explosão de luz nos próximos.', 'Visitantes chegam 10 s mais cedo.'] } },
   { id: 'xama', name: 'Xamã', price: 250, body: '#d9480f', legs: '#4a3520', hat: '#66a80f', style: 'druid', skin: '#e0a878', perk: { name: 'Espírito Guardião', lines: ['Começa cada fase com uma proteção', 'que bloqueia um golpe.'] } },
   { id: 'magmaista', name: 'Mago Vulcão', price: 750, body: '#7c2d12', legs: '#2a0f0a', hat: '#ff6b35', style: 'hood', skin: '#e8a888', perk: { name: 'Erupção', lines: ['10% de chance do disparo criar', 'uma área de fogo no chão.', 'Meteoros deixam fogo no chão.'] } },
@@ -864,7 +864,7 @@ function updatePlayer() {
     }
   }
 
-  if (mv) { P.x += mv * (slow ? 1.4 : 3.1) * (is('sombra') ? 1.2 : 1) * (1 + .1 * up('move')); P.face = mv; P.anim += slow ? 0.12 : 0.28; }
+  if (mv) { P.x += mv * (slow ? 1.4 : 3.1) * (is('sombra') ? 1.3 : 1) * (1 + .1 * up('move')); P.face = mv; P.anim += slow ? 0.12 : 0.28; }
   P.walking = mv !== 0;
   P.x = clamp(P.x, 0, W - P.w);
 
