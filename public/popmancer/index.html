@@ -1525,7 +1525,7 @@ function absorbFire() {
   S.demoCd = 900; ring(P.x + P.w / 2, P.y + P.h / 2, 30, '#ff7a2f', 18, 3); popup(P.x + P.w / 2, P.y - 8, 'Fogo absorvido!', '#ff9a3d', 13); sfx.item(); return true;
 }
 function hurt() {
-  if (P.inv > 0 || S.state !== 'play') return;
+  if (S.god || P.inv > 0 || S.state !== 'play') return;
   if (S.tut) { P.inv = 90; sfx.shield(); popup(P.x + P.w / 2, P.y - 10, 'Cuidado!', '#ffd0d0', 14); return; }
   if (is('ilu') && Math.random() < .15) {                  // Reflexo Arcano
     P.inv = 60; sfx.shield(); ring(P.x + P.w / 2, P.y + P.h / 2, 50, '#f3b0ff', 18, 3); sparks(P.x + P.w / 2, P.y + P.h / 2, '#f3b0ff', 14, 5);
@@ -3125,11 +3125,12 @@ function drawSettings() {
   txt('OPÇÕES', W / 2, 40, 38, '#ffe27a', 'center', '#5a3b00');
   if (S.resetAsk) { drawResetAsk(); return; }
   let y = 78; const bw = 440, bx = W / 2 - bw / 2, on = '#2f9e44', off = '#5c677d';
-  const row = (label, fn, col) => { button(bx, y, bw, 38, label, col, fn); y += 46; };
+  const row = (label, fn, col) => { button(bx, y, bw, 36, label, col, fn); y += 41; };
   row('Música: ' + (S.musicOn ? 'ligada' : 'desligada'), () => { setMusicOn(!S.musicOn); save(); }, S.musicOn ? on : off);
   row('Sons: ' + (S.sfxOn ? 'ligados' : 'desligados'), () => { setSfxOn(!S.sfxOn); save(); }, S.sfxOn ? on : off);
   if (FS_OK) { const fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement); row('Tela cheia: ' + (fsOn ? 'sim' : 'não'), toggleFS, fsOn ? on : off); }
   row('Visual: ' + (artStyle === 'pixel' ? 'Pixel' : 'Clássico'), toggleStyle, '#6741d9');
+  row('Invencível: ' + (S.god ? 'sim' : 'não'), () => { S.god = !S.god; }, S.god ? '#f08c00' : off);
   if (S.setFrom === 'menu') row('Tutorial', startTutorial, S.tutDone ? '#0b7285' : '#d6336c');
   row('Resetar dados', () => { S.resetAsk = true; }, '#c92a2a');
   if (S.setFrom === 'play') row('Voltar ao menu', () => { S.resetAsk = 'menu'; }, '#e8590c');
@@ -4123,11 +4124,12 @@ function drawSettings() {
   txt('OPÇÕES', W / 2, 40, 38, '#ffe27a', 'center', '#5a3b00');
   if (S.resetAsk) { drawResetAsk(); return; }
   let y = 78; const bw = 440, bx = W / 2 - bw / 2, on = '#2f9e44', off = '#5c677d';
-  const row = (label, fn, col) => { button(bx, y, bw, 38, label, col, fn); y += 46; };
+  const row = (label, fn, col) => { button(bx, y, bw, 36, label, col, fn); y += 41; };
   row('Música: ' + (S.musicOn ? 'ligada' : 'desligada'), () => { setMusicOn(!S.musicOn); save(); }, S.musicOn ? on : off);
   row('Sons: ' + (S.sfxOn ? 'ligados' : 'desligados'), () => { setSfxOn(!S.sfxOn); save(); }, S.sfxOn ? on : off);
   if (FS_OK) { const fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement); row('Tela cheia: ' + (fsOn ? 'sim' : 'não'), toggleFS, fsOn ? on : off); }
   row('Visual: ' + (artStyle === 'pixel' ? 'Pixel' : 'Clássico'), toggleStyle, '#6741d9');
+  row('Invencível: ' + (S.god ? 'sim' : 'não'), () => { S.god = !S.god; }, S.god ? '#f08c00' : off);
   if (S.setFrom === 'menu') row('Tutorial', startTutorial, S.tutDone ? '#0b7285' : '#d6336c');
   row('Resetar dados', () => { S.resetAsk = true; }, '#c92a2a');
   if (S.setFrom === 'play') row('Voltar ao menu', () => { S.resetAsk = 'menu'; }, '#e8590c');
