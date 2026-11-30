@@ -166,7 +166,7 @@ const SKINS = [
   { id: 'eletro', name: 'Mago do Raio', price: 550, body: '#fcc419', legs: '#3b2a1a', hat: '#e8590c', style: 'wizard', sn: 'Mago Raio', skin: '#ffd1a1', perk: { name: 'Choque em Cadeia', lines: ['15% de chance do disparo atingir', 'também um slime próximo.', 'Tempestade causa 2 de dano.'] } },
   { id: 'invoc', name: 'Invocador', price: 950, body: '#7048e8', legs: '#1d1538', hat: '#b197fc', style: 'hood', skin: '#ffd1a1', perk: { name: 'Familiar Mágico', lines: ['Um familiar dispara sozinho contra', 'os slimes a cada 5 segundos.'] } },
   { id: 'geo', name: 'Mago de Pedra', price: 450, body: '#8d6e63', legs: '#4a3520', hat: '#c9a227', style: 'druid', sn: 'Mago Pedra', skin: '#ffd1a1', start: 'twin', perk: { name: 'Pele de Pedra', lines: ['Reduz em 30% o tempo de lentidão', 'depois de ser atingido.', 'Começa com Raio Duplo.'] } },
-  { id: 'ilu', name: 'Ilusionista', price: 450, body: '#e599f7', legs: '#4a2a5a', hat: '#9c36b5', style: 'archmage', skin: '#ffd1a1', perk: { name: 'Reflexo Arcano', lines: ['15% de chance de evitar um golpe', 'sem perder a vida.', 'Visitantes ficam 50% mais tempo.'] } },
+  { id: 'ilu', name: 'Ilusionista', price: 450, body: '#74c0fc', legs: '#1b3a5a', hat: '#1c7ed6', style: 'archmage', skin: '#ffd1a1', perk: { name: 'Reflexo Arcano', lines: ['15% de chance de evitar um golpe', 'sem perder a vida.', 'Visitantes ficam 50% mais tempo.'] } },
   { id: 'crono', name: 'Cronomago', price: 500, body: '#12b886', legs: '#14302a', hat: '#63e6be', style: 'wizard', skin: '#ffd1a1', perk: { name: 'Tempo Distorcido', lines: ['Começa cada fase com +15 s de tempo.', 'O efeito do relógio dura 50% mais.'] } },
   { id: 'alqui', name: 'Alquimista', price: 650, body: '#fd7e14', legs: '#2b1b33', hat: '#5f3dc4', style: 'witch', skin: '#ffd1a1', perk: { name: 'Mistura Explosiva', lines: ['Explosões de slimes laranja estouram', 'os slimes num raio 25% maior.', 'Visitantes dão o dobro de moedas.'] } },
   { id: 'sombra', name: 'Mago Sombra', price: 600, body: '#3b2f63', legs: '#15101f', hat: '#1a1330', style: 'hood', skin: '#b8b8d0', start: 'sticky', perk: { name: 'Passo das Sombras', lines: ['Aumenta em 30% a velocidade', 'de movimentação.', 'Começa com Raio Persistente.'] } },
@@ -1693,12 +1693,12 @@ const HeroSpr = (function () {
     const img = ids[k], cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
     const bs = BASE[k], th = hsl(sk.id === 'fogo' ? '#d62718' : sk.id === 'sangue' ? '#c4162a' : sk.body);
     const keep = !bs || (k === 'wiz' && sk.id === 'hero') || (k !== 'wiz' && (sk.id === 'bruxa' || sk.id === 'necro' || sk.id === 'druida'));
-    if (k === 'arch' && sk.id !== 'arqui') try {                  // Ilusionista: tinge o branco do manto de rosa-lilás
+    if (k === 'arch' && sk.id !== 'arqui') try {                  // Ilusionista: tinge o branco do manto de azul claro
       const im = g.getImageData(0, 0, cv.width, cv.height), d = im.data;
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] < 8) continue; const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dd = mx - mn;
-        if (l < .62 || (dd && dd / (1 - Math.abs(2 * l - 1)) > .3) || b < .55) continue;
-        const ns = .78, a2 = ns * Math.min(l, 1 - l), f = n => { const kk = (n + th[0] / 30) % 12; return l - a2 * Math.max(-1, Math.min(kk - 3, 9 - kk, 1)); };
+        if (l < .6 || dd > .2 || b < .55) continue;
+        const ns = .9, a2 = ns * Math.min(l, 1 - l), f = n => { const kk = (n + th[0] / 30) % 12; return l - a2 * Math.max(-1, Math.min(kk - 3, 9 - kk, 1)); };
         d[i] = Math.round(f(0) * 255); d[i + 1] = Math.round(f(8) * 255); d[i + 2] = Math.round(f(4) * 255);
       }
       g.putImageData(im, 0, 0);
