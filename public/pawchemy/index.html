@@ -420,7 +420,7 @@ let tubes = [], initial = '[]', selected = -1, history = [];
 let busy = false, cleared = false, uiOpen = true;
 let stuckT = -9, moveCount = 0, parMoves = 1, saleInfo = null, levelCoins = 0, totalPotions = 0, sentPotions = 0, pendingFlights = 0;
 let bump = [];
-let pour = null, sale = null, lastColor = 3, lastSale = 0, hint = null, addedTubes = 0;
+let tapQ = [], pour = null, sale = null, lastColor = 3, lastSale = 0, hint = null, addedTubes = 0;
 const flights = [], parts = [], texts = [];
 let lift = [];
 let TT = 0;
@@ -1507,7 +1507,7 @@ function updatePour(){
     const k = (t - .3) / .45; P.pp = ease(k); P.x = mx; P.y = my; P.rot = th * (1 + .12 * P.pp); P.stream = k > .04 && k < .96;
     if (!P.sfx){ P.sfx = true; Snd.pour(); }
   } else {
-    if (!P.applied){ P.pp = 1; applyPour(); P.stream = false; }
+    if (!P.applied){ P.pp = 1; applyPour(); P.stream = false; const q = tapQ.splice(0); q.forEach(t => onTap(t[0], t[1])); if (pour !== P) return; }
     const e = ease((t - .75) / .25); const endY = a.by - MID * s;
     P.x = lerp(mx, a.x, e); P.y = lerp(my, endY, e); P.rot = th * 1.12 * (1 - e);
   }
@@ -1521,7 +1521,7 @@ function startLevel(lv){
   usedB = {undo:0, hint:0, tubes:0};
   introT = TT;
   curLevel = clamp(lv || curLevel || save.level, 1, Math.min(save.level, MAX_LEVEL));
-  cleared = false; selected = -1; history = []; busy = false; pour = null; sale = null; hint = null; addedTubes = 0; levelCoins = 0; moveCount = 0; sentPotions = 0; pendingFlights = 0;
+  cleared = false; selected = -1; history = []; busy = false; pour = null; tapQ.length = 0; sale = null; hint = null; addedTubes = 0; levelCoins = 0; moveCount = 0; sentPotions = 0; pendingFlights = 0;
   flights.length = 0;
   tubes = genLevel(curLevel); initial = JSON.stringify(tubes); lift = tubes.map(() => 0);
   totalPotions = tubes.filter(t => t.length).length;
@@ -1543,7 +1543,8 @@ function canPour(a, b){
 }
 function onTap(x, y){
   if (sale && !uiOpen){ sale.t0 = Math.min(sale.t0, TT - 4.8); return; }
-  if (uiOpen || cleared || (busy && !(pour && pour.applied))) return;   // jogada manual: libera assim que o despejo é aplicado
+  if (uiOpen || cleared) return;
+  if (busy && !(pour && pour.applied)){ if (pour && tapQ.length < 2) tapQ.push([x, y]); return; }   // toques durante o despejo ficam na fila   // jogada manual: libera assim que o despejo é aplicado
   hint = null;
   if (y < sceneB && x < 112 && y > sceneB - 120){ say.txt = rand(PUG() ? PHRASES_PUG : PHRASES); say.t = 1.8; return; }
   let hit = -1;
