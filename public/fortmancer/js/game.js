@@ -173,14 +173,15 @@ const Game = (() => {
   }
   const INF_POOL = [['slime', 1], ['goblin', 2], ['bat', 3], ['skeleton', 5], ['witch', 8], ['ogre', 10], ['darkmage', 14], ['troll', 16]];
 
+  const bossModeMul = w => 1 + Math.max(0, w - 10) * .035 * Math.pow(1.012, Math.max(0, w - 60));
   let waveSnap = null;
   function beginBonus() {
     R.bonusNext = false; R.bonusActive = true;
     const w = R.wave, n = (R.bonusN || 0) >= 1 ? 3 : 2, L = BOSSES.length;
     let hpMul, dmgMul;
-    if (R.mode === 'boss') { hpMul = 1 + .6 * Math.floor((w - 1) / L); dmgMul = 1 + .3 * Math.floor((w - 1) / L); }
+    if (R.mode === 'boss') { hpMul = (1 + .6 * Math.floor((w - 1) / L)) * bossModeMul(w); dmgMul = 1 + .3 * Math.floor((w - 1) / L); }
     else { hpMul = waveScale(w) / waveScale(10) * (w > 15 ? Math.pow(1.07, w - 15) : 1) * (w > 40 ? Math.pow(1.025, w - 40) : 1) * (1 + .5 * Math.floor((w / 10 - 1) / L)) * (R.bossAdapt || 1); dmgMul = 1 + .1 * (w - 1); }
-    hpMul *= .6; dmgMul *= .85;
+    hpMul *= .95 * Math.max(1, (R.bossAdapt || 1) ** .5); dmgMul *= 1;
     const base = R.mode === 'boss' ? w : Math.floor(w / 10);
     wv = { q: [], t: 0, active: true, boss: null, endT: 0, ctx: { hpMul: 1, dmgMul: 1, goldMul: 1 }, total: n, bonus: true, bossQ: [] };
     for (let i = 0; i < n; i++) wv.bossQ.push({ t: 1.8 + i * 2.4, tpl: bossDef(base + i), hpMul, dmgMul });
@@ -217,7 +218,7 @@ const Game = (() => {
     wv = { q: list, t: 0, active: true, boss: null, endT: 0, ctx: ctxW, total: list.length + (info.boss ? 1 : 0) };
     if (info.boss) {
       let hpMul;
-      if (R.mode === 'boss') hpMul = 1 + .6 * Math.floor((w - 1) / BOSSES.length);
+      if (R.mode === 'boss') hpMul = (1 + .6 * Math.floor((w - 1) / BOSSES.length)) * bossModeMul(w);
       else if (mapMode) hpMul = m.hp;
       else hpMul = waveScale(w) / waveScale(10) * (w > 15 ? Math.pow(1.07, w - 15) : 1) * (w > 40 ? Math.pow(1.025, w - 40) : 1) * (1 + .5 * Math.floor((w / 10 - 1) / BOSSES.length));
       if (!mapMode) hpMul *= R.bossAdapt || 1;   // chefes se adaptam ao seu poder de fogo
@@ -310,7 +311,7 @@ const Game = (() => {
       if (card('siphon')) healCastle(card('siphon'));
     }
     if (e.boss && !demo && R.mode !== 'map' && e.born != null) {
-      const ttk = Math.max(.5, T - e.born), target = 24;
+      const ttk = Math.max(.5, T - e.born), target = R.mode === 'boss' ? 38 : 24;
       R.bossAdapt = clamp((R.bossAdapt || 1) * (ttk < target ? Math.min(2, 1 + (target / ttk - 1) * .5) : ttk > target * 2.5 ? .92 : 1), 1, 1e6);
     }
     if (e.boss) {
@@ -351,6 +352,9 @@ const Game = (() => {
     return true;
   }
   function skillMods(id) {
+    const st = skillMods0(id); if (id !== 'dragon') st.cd *= Math.pow(.97, card('arcB')); return st;
+  }
+  function skillMods0(id) {
     const l = R.skills[id], st = skillStats(id, l), gm = dmgMul(), mi = mageId();
     st.l = l; st.vt = fxTier(l);
     if (id === 'light') { st.heal *= 1 + .1 * card('lightH'); st.dmg *= gm * (1 + .1 * card('lightR')); st.cd *= Math.pow(.95, card('lightR')); return st; }
@@ -453,15 +457,17 @@ const Game = (() => {
       ZN.push({ k: 'sand', x: sx, sx, ex, vx: 2 * (ex - sx) / (st.dur * 1), r: st.radius, dps: st.dmg, push: st.push, t: 0, life: st.dur, vt: st.vt, ph: rand(0, 6) });
       shake = Math.max(shake, 2); Snd.sfx.sand();
     } else if (id === 'roots') {
-      const live = E.filter(e => e.alive && e.x < W - 6 && !e.pulled);
+      const live = E.filter(e => e.alive && e.x < W - 6 && !e.pulled && !(e.boss && e.rootCool > 0));
       const fl = live.filter(e => e.fly).sort((a, b) => (b.boss - a.boss) || (a.x - b.x)), gr = live.filter(e => !e.fly).sort((a, b) => a.x - b.x);
+      let hitBoss = false;
       const nf = Math.min(fl.length, Math.ceil(st.n / 2)), g = fl.slice(0, nf).concat(gr.slice(0, st.n - nf)); if (!g.length) return false;
       g.forEach(e => {
         if (e.fly) { e.pulled = true; e.gy = GY + rand(3, 15); burst(e.x, cy(e), ['#4fae56', '#8fe070'], 8, 50, .5, 1, 60); }
-        e.rootT = e.boss ? st.dur * .5 : st.dur; e.rootD = st.dmg * .6; e.rootAge = 0;
+        e.rootT = e.boss ? st.dur * .3 : st.dur; if (e.boss) { e.rootCool = st.dur * .3 + 9; hitBoss = true; } e.rootD = st.dmg * .6; e.rootAge = 0;
         hurt(e, st.dmg, { nocrit: true, quiet: true });
         burst(e.x, GY + 6, ['#4fae56', '#8fe070', '#6e4520'], 14 + vt * 4, 70, .6, 2, 90);
       });
+      if (hitBoss) st.cd *= 2;
       Snd.sfx.roots();
     } else if (id === 'light') {
       const c = R.castle, heal = c.max * st.heal, lx = CASTLE_X - 14;
@@ -768,6 +774,7 @@ const Game = (() => {
     if (tpl.regen) e.hp = Math.min(e.max, e.hp + e.max * tpl.regen * dt);
     if (e.freezeT > 0) { e.freezeT -= dt; return; }
     if (e.sandT > 0) e.sandT -= dt;
+    if (e.rootCool > 0) e.rootCool -= dt;
     const sf = e.slowT > 0 ? (1 - e.slowF) : 1; if (e.slowT > 0) e.slowT -= dt;
     const rooted = e.rootT > 0;
     if (tpl.fly) {
@@ -1008,6 +1015,8 @@ const Game = (() => {
       while (r > wts[k]) { r -= wts[k]; k++; }
       out.push(pool[k]); pool.splice(k, 1);
     }
+    // sem opções suficientes: cartas "infinitas" completam a oferta (nunca falta escolha)
+    for (const id of ['power', 'greed', 'thorn', 'trap', 'cadence']) { if (out.length >= (count || 3)) break; if (!out.some(c => c.id === id)) out.push(CARDS.find(c => c.id === id)); }
     return out;
   }
   // progresso até ter tudo no máximo (libera a loja de cartas no endgame)

@@ -151,8 +151,9 @@ const allyText = (id, l) => {
 
 /* ---------- Cartas (modo infinito / boss rush) ---------- */
 const CARDS = [
-  { id: 'power',   name: 'Poder Arcano',       rar: 0, icon: 'wand',   desc: '+5% de dano global.', max: 20 },
-  { id: 'cadence', name: 'Cadência',           rar: 0, icon: 'chev',   desc: '+5% de velocidade de ataque.', max: 15 },
+  { id: 'power',   name: 'Poder Arcano',       rar: 0, icon: 'wand',   desc: '+5% de dano global.', max: 60 },
+  { id: 'cadence', name: 'Cadência',           rar: 0, icon: 'chev',   desc: '+5% de velocidade de ataque.', max: 40 },
+  { id: 'arcB',    name: 'Maestria Arcana',    rar: 1, icon: 'wand',   desc: 'Todas as habilidades recarregam 3% mais rápido.', max: 25 },
   { id: 'multi',   name: 'Projéteis Duplos',   rar: 1, icon: 'multi',  desc: '+1 projétil no ataque básico.', max: 3 },
   { id: 'pierce',  name: 'Perfurante',         rar: 1, icon: 'pierce', desc: 'Projéteis atravessam +1 inimigo.', max: 4 },
   { id: 'crit',    name: 'Olho Arcano',        rar: 0, icon: 'crit',   desc: '+5% de chance de crítico (máx. 100%).', max: 12 },
@@ -161,7 +162,7 @@ const CARDS = [
   { id: 'fireD',   name: 'Fogo: Dupla',        rar: 2, icon: 'fire',   desc: 'Lança uma bola de fogo extra.', req: 'fire', max: 3 },
   { id: 'frostF',  name: 'Gelo: Congelar',     rar: 1, icon: 'frost',  desc: '+5% de chance de congelar tudo.', req: 'frost', max: 12 },
   { id: 'frostC',  name: 'Gelo: Geada',        rar: 0, icon: 'frost',  desc: 'Nova de Gelo recarrega 5% mais rápido.', req: 'frost', max: 8 },
-  { id: 'boltC',   name: 'Raio: Cadeia',       rar: 1, icon: 'bolt',   desc: 'Relâmpago salta +2 vezes.', req: 'bolt' },
+  { id: 'boltC',   name: 'Raio: Cadeia',       rar: 1, icon: 'bolt',   desc: 'Relâmpago salta +2 vezes.', req: 'bolt', max: 15 },
   { id: 'boltS',   name: 'Raio: Tempestade',   rar: 2, icon: 'bolt',   desc: 'Relâmpago +10% de dano e recarga 5% menor.', req: 'bolt', max: 8 },
   { id: 'metR',    name: 'Meteoro: Chuva',     rar: 1, icon: 'meteor', desc: '+2 meteoros por chuva.', req: 'meteor', max: 5 },
   { id: 'metP',    name: 'Meteoro: Cratera',   rar: 0, icon: 'meteor', desc: '+10% de dano dos meteoros.', req: 'meteor', max: 10 },
@@ -172,11 +173,11 @@ const CARDS = [
   { id: 'lightH',  name: 'Luz: Bênção',        rar: 1, icon: 'light',  desc: 'Luz Sagrada cura +10%.', req: 'light', max: 8 },
   { id: 'lightR',  name: 'Luz: Radiante',      rar: 0, icon: 'light',  desc: 'Luz Sagrada +10% de dano e recarga 5% menor.', req: 'light', max: 8 },
   { id: 'allyUp',  name: 'Treino de Aliados',  rar: 1, icon: 'ally',   desc: '+8% de dano e velocidade dos aliados.', ally: true, max: 10 },
-  { id: 'trap',    name: 'Armadilhas Afiadas', rar: 0, icon: 'spikes', desc: '+10% de dano das armadilhas.', max: 10 },
+  { id: 'trap',    name: 'Armadilhas Afiadas', rar: 0, icon: 'spikes', desc: '+10% de dano das armadilhas.', max: 99 },
   { id: 'regen',   name: 'Muralha Viva',       rar: 1, icon: 'heart',  desc: 'Castelo regenera 1 de vida por segundo.', max: 5 },
-  { id: 'greed',   name: 'Chuva de Ouro',      rar: 0, icon: 'coin',   desc: '+5% de ouro.', max: 10 },
+  { id: 'greed',   name: 'Chuva de Ouro',      rar: 0, icon: 'coin',   desc: '+5% de ouro.', max: 60 },
   { id: 'siphon',  name: 'Sifão de Vida',      rar: 2, icon: 'drop',   desc: 'Cada morte cura 1 de vida do castelo.', max: 5 },
-  { id: 'thorn',   name: 'Reflexo',            rar: 0, icon: 'thorns', desc: '+3 de dano refletido.', max: 10 },
+  { id: 'thorn',   name: 'Reflexo',            rar: 0, icon: 'thorns', desc: '+3 de dano refletido.', max: 99 },
   { id: 'pet',     name: 'Pet Furioso',        rar: 0, icon: 'paw',    desc: '+10% de dano do pet.', max: 10 },
   { id: 'shield',  name: 'Cúpula',             rar: 1, icon: 'shield', desc: '+20 de escudo máximo.', max: 10 },
 ];
