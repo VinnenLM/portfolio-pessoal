@@ -1543,7 +1543,7 @@ function canPour(a, b){
 }
 function onTap(x, y){
   if (sale && !uiOpen){ sale.t0 = Math.min(sale.t0, TT - 4.8); return; }
-  if (uiOpen || busy || cleared) return;
+  if (uiOpen || cleared || (busy && !(pour && pour.applied))) return;   // jogada manual: libera assim que o despejo é aplicado
   hint = null;
   if (y < sceneB && x < 112 && y > sceneB - 120){ say.txt = rand(PUG() ? PHRASES_PUG : PHRASES); say.t = 1.8; return; }
   let hit = -1;
@@ -1559,11 +1559,11 @@ function onTap(x, y){
   else Snd.bad();
 }
 function startPour(a, b){
-  busy = true; hint = null; moveCount++;
+  pour = null; busy = true; hint = null; moveCount++;
   const A = tubes[a], top = A[A.length - 1];
   let run = 0; for (let q = A.length - 1; q >= 0 && A[q] === top; q--) run++;
   const m = Math.min(run, CAP - tubes[b].length);
-  pour = {a, b, m, color: top, t0: TT, dur: 1.15, pp: 0, applied: false, stream: false, sfx: false, dir: pos[b].x >= pos[a].x ? 1 : -1, x: pos[a].x, y: pos[a].by - MID * bs, rot: 0};
+  pour = {a, b, m, color: top, t0: TT, dur: .9, pp: 0, applied: false, stream: false, sfx: false, dir: pos[b].x >= pos[a].x ? 1 : -1, x: pos[a].x, y: pos[a].by - MID * bs, rot: 0};
   selected = -1;
 }
 function applyPour(){
