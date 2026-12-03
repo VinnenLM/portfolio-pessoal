@@ -1521,7 +1521,7 @@ function startLevel(lv){
   usedB = {undo:0, hint:0, tubes:0};
   introT = TT;
   curLevel = clamp(lv || curLevel || save.level, 1, Math.min(save.level, MAX_LEVEL));
-  cleared = false; selected = -1; history = []; busy = false; pour = null; tapQ.length = 0; sale = null; hint = null; addedTubes = 0; levelCoins = 0; moveCount = 0; sentPotions = 0; pendingFlights = 0;
+  cleared = false; selected = -1; history = []; busy = false; pour = null; tapQ.length = 0; hintSeen.clear(); hintLast = null; hintPlan = null; sale = null; hint = null; addedTubes = 0; levelCoins = 0; moveCount = 0; sentPotions = 0; pendingFlights = 0;
   flights.length = 0;
   tubes = genLevel(curLevel); initial = JSON.stringify(tubes); lift = tubes.map(() => 0);
   totalPotions = tubes.filter(t => t.length).length;
@@ -1560,7 +1560,7 @@ function onTap(x, y){
   else Snd.bad();
 }
 function startPour(a, b){
-  pour = null; busy = true; hint = null; moveCount++;
+  hintSeen.add(stKey(tubes)); pour = null; busy = true; hint = null; moveCount++;
   const A = tubes[a], top = A[A.length - 1];
   let run = 0; for (let q = A.length - 1; q >= 0 && A[q] === top; q--) run++;
   const m = Math.min(run, CAP - tubes[b].length);
@@ -1629,17 +1629,84 @@ function anyMove(){
   }
   return false;
 }
-function findHint(){
-  const path = solve(tubes.map(x => x.slice()), true, 150000);
-  if (path && path.length) return {mv: path[0]};
-  if (path) return null;
-  if (solveAborted){
-    for (let a = 0; a < tubes.length; a++){
-      if (!tubes[a].length) continue;
-      for (let b = 0; b < tubes.length; b++){
-        if (a !== b && tubes[b].length && canPour(a, b)) return {mv: [a, b]};
+function beamSolve(start, width, maxDepth){
+  const done = t => t.every(x => x.length === 0 || (x.length === CAP && x.every(c => c === x[0])));
+  const hval = t => { let h = 0; for (const x of t){ if (!x.length) continue; let seg = 1; for (let q = 1; q < x.length; q++) if (x[q] !== x[q - 1]) seg++; h += seg * 4; if (seg === 1 && x.length === CAP) h -= 6; else if (seg > 1) h += x.length; } return h; };
+  const seen = new Set([stKey(start)]);
+  let layer = [{t: start, path: [], h: hval(start)}];
+  for (let d = 0; d < maxDepth && layer.length; d++){
+    const next = [];
+    for (const nd of layer){
+      const t = nd.t;
+      for (let i = 0; i < t.length; i++){
+        const A = t[i]; if (!A.length) continue;
+        const top = A[A.length - 1]; let run = 0; for (let q = A.length - 1; q >= 0 && A[q] === top; q--) run++;
+        const uni = run === A.length; if (uni && A.length === CAP) continue;
+        for (let j = 0; j < t.length; j++){
+          if (i === j) continue; const B = t[j];
+          if (B.length >= CAP) continue;
+          if (B.length === 0){ if (uni) continue; } else if (B[B.length - 1] !== top) continue;
+          const n = t.map(x => x.slice()); const a = n[i], b = n[j]; while (a.length && a[a.length - 1] === top && b.length < CAP) b.push(a.pop());
+          const k = stKey(n); if (seen.has(k)) continue; seen.add(k);
+          const path = nd.path.concat([[i, j]]);
+          if (done(n)) return path;
+          next.push({t: n, path, h: hval(n)});
+        }
       }
     }
+    next.sort((x, y) => x.h - y.h); layer = next.slice(0, width);
+  }
+  return null;
+}
+const hintSeen = new Set(); let hintLast = null;
+const stKey = t => t.map(x => x.join(',')).sort().join('|');
+function heurHint(){
+  const T = tubes, cands = [];
+  const topRun = a => { const c = a[a.length - 1]; let r = 0; for (let q = a.length - 1; q >= 0 && a[q] === c; q--) r++; return r; };
+  for (let i = 0; i < T.length; i++){
+    const A = T[i]; if (!A.length) continue;
+    const top = A[A.length - 1], run = topRun(A), uni = run === A.length;
+    if (uni && A.length === CAP) continue;
+    for (let j = 0; j < T.length; j++){
+      if (i === j || !canPour(i, j)) continue;
+      const B = T[j], m = Math.min(run, CAP - B.length), bUni = B.length && B.every(c => c === top);
+      let sc = m;
+      if (B.length + m === CAP && (bUni || !B.length && m === CAP)) sc += 100;       // completa um frasco
+      if (m === A.length) sc += 40;                                                  // esvazia a origem
+      else { const nt = A[A.length - 1 - m]; if (T.some((x, k) => k !== i && k !== j && x.length && x[x.length - 1] === nt)) sc += 12; else sc += 4; }
+      if (!B.length){ sc -= 25; if (uni) sc -= 200; }
+      else if (uni && !bUni) sc -= 120;
+      else if (uni && bUni && A.length > B.length) sc -= 60;                         // junta o menor no maior
+      if (hintLast && hintLast[0] === j && hintLast[1] === i) sc -= 300;             // não desfaz a jogada anterior
+      const n = T.map(x => x.slice()); for (let q = 0; q < m; q++) n[j].push(n[i].pop());
+      if (hintSeen.has(stKey(n))) sc -= 500;                                         // não repete posição
+      cands.push([sc, i, j]);
+    }
+  }
+  if (!cands.length) return null;
+  cands.sort((x, y) => y[0] - x[0]); return [cands[0][1], cands[0][2]];
+}
+let hintPlan = null;
+const nKey = t => t.map(x => (x.length === CAP && x.every(c => c === x[0])) ? '' : x.join(',')).sort().join('|');
+function applyMv(t, i, j){ const n = t.map(x => x.slice()); const a = n[i], b = n[j], top = a[a.length - 1]; while (a.length && a[a.length - 1] === top && b.length < CAP) b.push(a.pop()); return n; }
+function setPlan(path){
+  let t = tubes.map(x => x.slice()); const keys = [nKey(t)];
+  for (const m of path){ t = applyMv(t, m[0], m[1]); keys.push(nKey(t)); }
+  hintPlan = {path, keys};
+}
+function findHint(){
+  // segue o plano calculado antes, se o jogo ainda estiver nele (evita ficar indo e voltando entre soluções diferentes)
+  if (hintPlan){
+    const k = nKey(tubes), i = hintPlan.keys.indexOf(k);
+    if (i >= 0 && i < hintPlan.path.length){ const m = hintPlan.path[i]; if (canPour(m[0], m[1])) return {mv: m}; }
+    hintPlan = null;
+  }
+  const path = solve(tubes.map(x => x.slice()), true, 40000);
+  if (path && path.length){ setPlan(path); return {mv: path[0]}; }
+  if (path) return null;
+  if (solveAborted){
+    const bp = beamSolve(tubes.map(x => x.slice()), 120, 250); if (bp && bp.length){ setPlan(bp); return {mv: bp[0]}; }
+    const mv = heurHint(); if (mv) return {mv};
   }
   return {stuck: true};
 }
@@ -1650,7 +1717,7 @@ function useHint(){
   if (save.hint <= 0){ toast('Sem dicas! Veja a loja.'); return; }
   const r = findHint();
   if (!r || r.stuck){ toast('Sem saída por aqui! Use Voltar ou um Frasco extra (a dica não foi gasta).'); stuckT = TT; return; }
-  save.hint--; usedB.hint++; persist(); selected = -1; hint = null; lift = lift.map(() => 0); updateHud(); Snd.sel(); if (canPour(r.mv[0], r.mv[1])) startPour(r.mv[0], r.mv[1]);
+  hintSeen.add(stKey(tubes)); hintLast = r.mv; save.hint--; usedB.hint++; persist(); selected = -1; hint = null; lift = lift.map(() => 0); updateHud(); Snd.sel(); if (canPour(r.mv[0], r.mv[1])) startPour(r.mv[0], r.mv[1]);
 }
 function useTube(){
   if (uiOpen || busy || cleared) return;
