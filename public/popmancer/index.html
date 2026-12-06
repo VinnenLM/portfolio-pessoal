@@ -463,7 +463,7 @@ if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
 
 const S = { state: 'menu', tick: 0, level: 0, lives: 3, score: 0, best: 0, savedLevel: 0,
             weapon: 'harpoon', timeLeft: 0, timer: 0, paused: false, fireCd: 0, uid: 0, muted: false,
-            cur: LEVELS[0], inf: false, rush: false, rushBest: { score: 0, wave: 0 }, rushTop: [], wave: 1, up: {}, runWeapon: null, picks: [], curL: null, infBest: { score: 0, wave: 0 }, infTop: [], runRec: false, openN: 0, frostN: 0, seen: {}, tip: null, tipT: 0, tut: null, tutDone: false, musicOn: true, sfxOn: true, setFrom: 'menu', prevState: 'menu', resetAsk: false, confirm: null, lvT: 0, bonus: 0, shield: 0, freeze: 0, slow: 0, shake: 0,
+            cur: LEVELS[0], inf: false, rush: false, rushBest: { score: 0, wave: 0 }, rushTop: [], wave: 1, up: {}, runWeapon: null, picks: [], curL: null, infBest: { score: 0, wave: 0 }, infTop: [], runRec: false, openN: 0, frostN: 0, seen: {}, tip: null, tipT: 0, tut: null, tutDone: false, musicOn: true, sfxOn: true, setFrom: 'menu', prevState: 'menu', resetAsk: false, confirm: null, lvT: 0, combo: 0, comboT: 0, comboMax: 0, hitstop: 0, bonus: 0, shield: 0, freeze: 0, slow: 0, shake: 0,
             unlocked: 1, coins: 0, skin: 'hero', rope: 'padrao', ownedSkins: ['hero'], ownedRopes: ['padrao'],
             msg: '', msgT: 0, gained: 0,
             fade: 0, flashA: 0, flashC: '255,255,255', slowmo: 0, windSweep: 0, timeFlash: 0 };
@@ -796,7 +796,7 @@ function startLevel(i) {
   shots = []; items = []; parts = []; globs = []; puddles = []; fx = []; strikes = []; strikeQ = []; wisp = null; wispT = 0;
   Object.assign(P, { x: W / 2 - P.w / 2, y: FLOOR - P.h, vy: 0, climb: false, ladder: null, onGround: true, inv: 0, shoot: 0, anim: 0, climbAnim: 0, face: 1, sq: 0, lean: 0, walking: false, dead: null });
   S.timeLeft = L.time * 60; S.timer = 170; S.fireCd = 0; S.lvT = 0;
-  S.shield = 0; S.freeze = 0; S.magnet = 0; S.demoCd = 0; S.slow = 0; S.shake = 0; jumpBuf = 0; S.fade = 1; S.windSweep = 0; S.slowmo = 0; S.flashA = 0;
+  S.combo = 0; S.comboT = 0; S.hitstop = 0; S.shield = 0; S.freeze = 0; S.magnet = 0; S.demoCd = 0; S.slow = 0; S.shake = 0; jumpBuf = 0; S.fade = 1; S.windSweep = 0; S.slowmo = 0; S.flashA = 0;
   S.revUsed = false; if (S.skin === 'necro') S.shield = 300;
   if (is('crono') && !S.tut) S.timeLeft += 900;                // Tempo Distorcido: +15 s
   if (is('xama')) S.shield = 99999;                            // Espírito Guardião: bloqueia 1 golpe
@@ -1019,11 +1019,18 @@ function ring(x, y, r, color, life = 18, w = 3) { fx.push({ kind: 'ring', x, y, 
 function popSlime(s, sh) {
   const idx = slimes.indexOf(s); if (idx < 0) return;
   slimes.splice(idx, 1);
-  const pts = 100 + (5 - Math.min(s.size, 5)) * 50; addScore(pts);
+  let mult = 1;
+  if (S.state === 'play') {                                // combo: estourar slimes em sequência multiplica os pontos
+    S.combo++; S.comboT = 100; S.comboMax = Math.max(S.comboMax, S.combo);
+    mult = Math.min(5, 1 + Math.floor(S.combo / 4));
+    if (S.combo % 4 === 0 && mult > 1) { popup(P.x + P.w / 2, P.y - 14, 'COMBO x' + mult + '!', '#ffd34d', 18); ring(P.x + P.w / 2, P.y + P.h / 2, 40, '#ffd34d', 16, 3); }
+    if (s.size >= 3) S.hitstop = Math.max(S.hitstop, s.size >= 4 ? 4 : 2);   // micro pausa no impacto (game feel)
+  }
+  const pts = (100 + (5 - Math.min(s.size, 5)) * 50) * mult; addScore(pts);
   sfx.pop(s.size);
   burst(s.x, s.y, s.color, 8 + s.size * 2);
   sparks(s.x, s.y, sh ? spellColor(sh.wk) : '#fff', 8, 4); ring(s.x, s.y, s.r * 1.5, sh ? spellColor(sh.wk) : '#fff', 14, 2);
-  popup(s.x, s.y - s.r, '+' + pts, '#ffe27a', 12);
+  popup(s.x, s.y - s.r, '+' + pts, mult > 1 ? '#ffb347' : '#ffe27a', 12 + mult);
   if (s.type === 'explosive') explode(s);
   if (s.size > 1) {
     for (const dir of [-1, 1]) {
@@ -1525,6 +1532,7 @@ function absorbFire() {
   S.demoCd = 900; ring(P.x + P.w / 2, P.y + P.h / 2, 30, '#ff7a2f', 18, 3); popup(P.x + P.w / 2, P.y - 8, 'Fogo absorvido!', '#ff9a3d', 13); sfx.item(); return true;
 }
 function hurt() {
+  S.combo = 0; S.comboT = 0;
   if (S.god || P.inv > 0 || S.state !== 'play') return;
   if (S.tut) { P.inv = 90; sfx.shield(); popup(P.x + P.w / 2, P.y - 10, 'Cuidado!', '#ffd0d0', 14); return; }
   if (is('ilu') && Math.random() < .15) {                  // Reflexo Arcano
@@ -1577,6 +1585,8 @@ function step() {
       updateParts();
       break;
     case 'play':
+      if (S.hitstop > 0) { S.hitstop--; break; }
+      if (S.comboT > 0 && --S.comboT === 0) S.combo = 0;
       S.timeLeft--; S.lvT++; if (S.tut) { S.timeLeft = 9000 * 60; S.lvT = 0; }
       if (S.timeLeft <= 0) { killPlayer(); break; }
       if (S.shield > 0) S.shield--;
@@ -3033,6 +3043,11 @@ function drawHUD() {
   if (S.shield > 0) eff(S.shield > 20000 ? 'ESPÍRITO' : 'BARREIRA', '#74c0fc', S.shield);
   if (S.freeze > 0) eff('NEVASCA', '#a5d8ff', S.freeze);
   if (S.slow > 0) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.roundRect(ex - 70, H - 30, 70, 24, 8); ctx.fill(); txt('LENTO!', ex - 35, H - 17, 12, '#b6e03a', 'center', null); }
+  if (S.combo >= 2 && S.state === 'play') {                // HUD do combo
+    const m = Math.min(5, 1 + Math.floor(S.combo / 4)), k = Math.min(1, S.comboT / 100);
+    ctx.globalAlpha = .55 + .45 * k; txt(`COMBO ${S.combo}` + (m > 1 ? `  x${m}` : ''), W - 10, TOP + 24, 15 + m, m > 1 ? '#ffd34d' : '#fff', 'right', null);
+    ctx.fillStyle = m > 1 ? '#ffd34d' : '#fff'; ctx.fillRect(W - 10 - 90 * k, TOP + 30, 90 * k, 3); ctx.globalAlpha = 1;
+  }
   const boss = slimes.find(s => s.boss) || flyers.find(f => f.boss);
   if (boss) {
     const bw = 340, bx = W / 2 - bw / 2, by = TOP + 4;
@@ -4023,6 +4038,11 @@ function drawHUD() {
   rc(1, 19, bw, 2, c1); rc(1, 21, bw, 1, c2); for (let x = 12; x < bw; x += 12) rc(x, 19, 1, 3, 'rgba(0,0,0,.35)');
   const wk = WEAPONS[S.weapon], sc = spellColor(S.weapon);
   panel(3, LH - 16, Math.max(78, Math.ceil(txtW(wk.name, 13)) / 2 + 22), 13, '#1a1230'); disc(11, LH - 10, 3, shade(sc, -.3)); disc(11, LH - 10, 2, sc); rc(10, LH - 12, 1, 1, '#fff'); txt(wk.name, 36, (LH - 9.5) * 2, 13, '#ffffff', 'left', null);
+  if (S.combo >= 2 && S.state === 'play') {                // HUD do combo (estilo pixel)
+    const m = Math.min(5, 1 + Math.floor(S.combo / 4)), k = Math.min(1, S.comboT / 100), cc = m > 1 ? '#ffd34d' : '#ffffff';
+    txt(`COMBO ${S.combo}` + (m > 1 ? `  X${m}` : ''), (LW - 4) * 2, 56, 15, cc, 'right', null);
+    rc(Math.round(LW - 4 - 45 * k), 31, Math.round(45 * k), 2, cc);
+  }
   let ex = LW - 4;
   const eff = (label, col, v) => { const w = 58; panel(ex - w, LH - 16, w, 13, '#1a1230'); txt(v > 20000 ? label : `${label} ${Math.ceil(v / 60)}S`, (ex - w / 2) * 2, (LH - 9.5) * 2, 12, col, 'center', null); ex -= w + 3; };
   if (S.shield > 0) eff(S.shield > 20000 ? 'ESPÍRITO' : 'BARREIRA', '#74c0fc', S.shield);
