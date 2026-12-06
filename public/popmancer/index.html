@@ -2531,6 +2531,37 @@ function flame(x, y) {
     ctx.quadraticCurveTo(x + 8 * sc, y - 12 * sc, x + 7 * sc, y); ctx.closePath(); ctx.fill();
   }
 }
+// chama em pixel art (fogo no chão: dragãozinho, Magmaísta): 4 quadros gerados uma vez, 1 px de arte = 1.39 px de tela
+const PixFlame = (() => {
+  const FW = 15, FH = 22, frames = [];
+  const PAL = ['#4a1006', '#b3261a', '#e8601c', '#ffb02e', '#fff1a8'];   // contorno, borda, meio, miolo, núcleo
+  // 4 quadros; cada um = 3 línguas de fogo [centroX, altura, meia-largura, balanço]
+  const TG = [[[7, 21, 5.2, 0], [3.6, 12, 3, -.6], [10.6, 14, 3, .6]], [[7.4, 19, 5.2, 1.6], [3.4, 14, 3, -1], [10.8, 11, 3, .4]],
+              [[6.8, 21, 5.2, -.4], [3.8, 11, 3, -.4], [10.4, 15, 3, 1]], [[6.6, 20, 5.2, -1.6], [3.2, 13, 3, -1.2], [10.6, 12, 3, .8]]];
+  if (typeof document !== 'undefined') for (const tg of TG) {
+    const m = [];
+    for (let y = 0; y < FH; y++) { m[y] = []; for (let x = 0; x < FW; x++) { let best = -1;
+      for (const [cx, h, bw, sw] of tg) { const k = (FH - 1 - y) / h; if (k < 0 || k > 1) continue;
+        const hw = bw * (k < .28 ? .62 + 1.35 * k : Math.pow((1 - k) / .72, .85)), d = Math.abs(x - (cx + sw * k * k * 2)); if (d > hw) continue;
+        best = Math.max(best, ((hw - d) / Math.max(.7, hw)) * (1 - k * .75) + (h > 15 ? .12 : 0)); }
+      m[y][x] = best; } }
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d');
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+      const v = m[y][x]; if (v < 0) continue;
+      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => y + b < FH && (m[y + b][x + a] === undefined || m[y + b][x + a] < 0));
+      g.fillStyle = PAL[edge ? 0 : v > .8 ? 4 : v > .56 ? 3 : v > .32 ? 2 : 1]; g.fillRect(x, y, 1, 1);
+    }
+    frames.push(c);
+  }
+  const K = 1.39;
+  function draw(x, y) {
+    if (!frames.length) return flame(x, y);
+    const t = S.tick, fr = frames[((t >> 3) + Math.round(x / 14)) & 3];
+    ctx.globalCompositeOperation = 'lighter'; glow(x, y - 10, 30, 'rgba(255,130,40,' + (.22 + Math.sin(t * .3 + x) * .05) + ')'); ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(fr, Math.round(x - FW * K / 2), Math.round(y - FH * K + 2), Math.round(FW * K), Math.round(FH * K)); ctx.restore();
+  }
+  return { draw };
+})();
 function drawBgDynamic(ti) {
   const K = THEMES[ti].kind, t = S.tick;
   if (!BgSpr.has(K)) {
@@ -2852,7 +2883,7 @@ function drawPlayer() {
 // ---- magias: hélice arcana, relâmpago persistente, mísseis ----
 function drawPerkFx() {
   const t = S.tick;
-  for (const f of fires) { ctx.save(); ctx.globalAlpha = Math.min(1, f.life / 40); for (let x = f.x - f.w / 2 + 8; x <= f.x + f.w / 2 - 8; x += 14) flame(x, f.y); ctx.restore(); }
+  for (const f of fires) { ctx.save(); ctx.globalAlpha = Math.min(1, f.life / 40); for (let x = f.x - f.w / 2 + 8; x <= f.x + f.w / 2 - 8; x += 14) PixFlame.draw(x, f.y); ctx.restore(); }
   if (fam) {
     ctx.save(); ctx.translate(fam.x, fam.y); const b = Math.sin(t * .15) * 2, ch = Math.min(1, fam.t / 300);
     ctx.globalCompositeOperation = 'lighter'; glow(0, b, 16 + ch * 8, `rgba(180,140,255,${.35 + ch * .35})`); ctx.globalCompositeOperation = 'source-over';
