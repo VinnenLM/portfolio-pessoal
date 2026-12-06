@@ -110,7 +110,7 @@ var SPRITE_ART = { mages: false, visitors: false, slimes: false, fly: false };
     }
     if (pose === 'shoot') {
       const c01 = o.c01 === undefined ? .5 : o.c01;   // 1 → 0 durante o lançamento
-      R.cast = c01; R.staffA = c01 > .6 ? -.25 : .55 * Math.min(1, (1 - c01) * 3) ; R.hand = [9, -27 + c01 * 6]; R.arm = .9; R.mouth = 'open';
+      R.cast = c01; R.staffA = c01 > .6 ? -.25 : .55 * Math.min(1, (1 - c01) * 3) ; R.hand = [12.5, -27 + c01 * 6]; R.arm = .9; R.mouth = 'open';
     }
     return R;
   }
@@ -447,7 +447,12 @@ var SPRITE_ART = { mages: false, visitors: false, slimes: false, fly: false };
     robe(g, d, R, t, !!o.walking);
     extras(g, d, R, t, 'body');
     // braço livre: ângulo contínuo a partir do ombro, nunca pula de lugar
-    arm(g, d, -4, -21.5, R.arm, 9, shade(d.robe, -.18));
+    arm(g, d, -5, -17.5, R.arm, 9, shade(d.robe, -.18));
+    { const hd = R.hand || [12, -12 + Math.sin(t * .08) * .3]; staff(g, d, hd[0] + .5, hd[1], R.staffA, orb, t, cast); }   // cajado atrás da cabeça; a mão fica na frente
+    // com barba, o braço do cajado fica atrás dela
+    const beard = (d.x || []).some(v => /Beard/.test(v));
+    const frontArm = () => { const hd = R.hand || [12, -12 + Math.sin(t * .08) * .3]; L(g, 6.5, -17.5, hd[0], hd[1], OL, 6.4); L(g, 6.5, -17.5, hd[0], hd[1], shade(d.robe, -.1), 4.4); C(g, hd[0], hd[1], 2.6, d.skin, OL, 1.2); };
+    if (beard) frontArm();
     head(g, d, R, t);
     drawFace(g, d, R, t);
     extras(g, d, R, t, 'face');
@@ -455,10 +460,8 @@ var SPRITE_ART = { mages: false, visitors: false, slimes: false, fly: false };
     hoodFront(g, d, R, t);
     hat(g, d, R, t, o.lean);
     // braço do cajado (na frente)
-    const hand = R.hand || [8.5, -15.5 + Math.sin(t * .08) * .3];
-    L(g, 4, -21.5, hand[0], hand[1], OL, 6.4); L(g, 4, -21.5, hand[0], hand[1], d.robe, 4.4);
-    staff(g, d, hand[0] + .5, hand[1], R.staffA, orb, t, cast);
-    C(g, hand[0], hand[1], 2.6, d.skin, OL, 1.2);
+    const hand = R.hand || [12, -12 + Math.sin(t * .08) * .3];
+    if (!beard) frontArm();
     if (cast) { g.globalAlpha = cast; g.save(); g.translate(hand[0], hand[1]); g.rotate(R.staffA); C(g, 0, -20, 6 + (1 - cast) * 12, null, orb, 1.8); g.restore(); g.globalAlpha = 1; }
     g.restore(); return true;
   }
