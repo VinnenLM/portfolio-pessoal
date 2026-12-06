@@ -1223,7 +1223,7 @@ function updateFlyers() {
       f.x += clamp((px - f.x) * .012, -.75, .75); f.y += clamp((ty - f.y) * .012 + Math.sin(f.p) * .35, -.7, .7);
       f.face = px > f.x ? 1 : -1;
     } else if (f.k === 'dragon') {
-      const rage = f.hp <= f.maxhp / 2, GY = FLOOR - 107; f.enraged = rage;          // GY: centro do dragão em pé no chão
+      const rage = f.hp <= f.maxhp / 2, GY = FLOOR - 80; f.enraged = rage;           // GY: centro do dragão em pé no chão
       if (f.st === 'hover') {
         f.x += f.vx * (rage ? 1.5 : 1); if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); } else if (f.x > W - f.r) { f.x = W - f.r; f.vx = -Math.abs(f.vx); }
         f.y += (130 + Math.sin(f.p) * 12 - f.y) * .06; f.face = f.vx > 0 ? 1 : -1;
@@ -1234,7 +1234,7 @@ function updateFlyers() {
           if ((f.nAtk = (f.nAtk || 0) + 1) % 2 === 0) { f.st = 'land'; f.t = 0; f.tx = px < W / 2 ? W - 130 : 130; }   // pousa do lado oposto ao mago
           else {
             const n = rage ? 5 : 3, a0 = Math.atan2(py - f.y, px - f.x);
-            for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .24; globs.push({ x: f.x + f.face * 30, y: f.y + 4, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, fire: true }); }
+            for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .24; globs.push({ x: f.x + f.face * 88, y: f.y - 10, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, fire: true }); }
             sfx.boom(); S.shake = Math.max(S.shake, 4); f.st = 'spit'; f.t = 0;
           }
         }
@@ -1247,11 +1247,11 @@ function updateFlyers() {
           f.y = GY; f.st = 'ground'; f.t = 0; f.face = px > f.x ? 1 : -1; S.shake = Math.max(S.shake, 10); sfx.boom(); smoke(f.x, FLOOR - 4, '#8a7f72', 6, .8);
         }
       } else if (f.st === 'ground') {                        // no chão: puxa o ar e solta um jato contínuo rente ao chão
-        const charge = 34, dur = rage ? 150 : 120, mx = f.x + f.face * 86, my = f.y - 2;
+        const charge = 34, dur = rage ? 150 : 120, mx = f.x + f.face * 72, my = f.y - 44;
         if (f.t < charge) { if (f.t % 3 === 0) emit({ x: mx, y: my, vx: rnd(-.4, .4), vy: rnd(-.6, -.1), g: -.02, life: 14, r: 2.4, c: '#ffb02e' }); }
         else if (f.t < charge + dur) {
           if (f.t === charge) { sfx.boom(); popup(f.x, f.y - 70, 'BAFORADA!', '#ff6b35', 18); }
-          if (f.t % 2 === 0) addHz({ k: 'flame', x: mx, y: my, vx: f.face * (4.6 + rnd(-.3, .3)), vy: 3.1 + rnd(-.4, .4), r: 9, life: 70, gnd: 1 });
+          if (f.t % 2 === 0) addHz({ k: 'flame', x: mx, y: my, vx: f.face * (4.6 + rnd(-.3, .3)), vy: 3.7 + rnd(-.4, .4), r: 9, life: 70, gnd: 1 });
           S.shake = Math.max(S.shake, 1.5);
         } else if (f.t > charge + dur + 24) { f.st = 'rise'; f.t = 0; sfx.screech(); }
       } else if (f.st === 'rise') {                          // decola de volta
@@ -2144,8 +2144,8 @@ const BossSpr = (function () {
 
 // ---------- Sprites dos chefes voadores e da Rainha do Gelo (atlas PNG embutido) ----------
 const Boss2Spr = (function () {
-  const FR = {"megabat":[[0,0,100,113,50,56.5],[102,0,125,69,62.5,34.5],[229,0,110,88,55,44],[341,0,125,69,62.5,34.5],[468,0,108,92,54,46],[578,0,125,69,62.5,34.5]],"bigphoenix":[[0,115,99,121,49.5,60.5],[101,115,119,124,59.5,62],[222,115,108,111,54,55.5],[332,115,119,124,59.5,62],[453,115,122,122,61,61],[577,115,95,103,47.5,51.5]],"dragon":[[0,241,120,123,61.5,63],[122,241,125,96,62.5,48],[249,241,123,98,59.5,51],[374,241,125,96,62.5,48],[501,241,129,124,51.5,62],[632,241,121,125,62.5,57]],"frost":[[0,368,118,119,59,119],[120,368,120,115,60,115],[242,368,118,119,59,119],[362,368,121,122,60.5,122]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
-  const WID = { megabat: 175, bigphoenix: 190, dragon: 200 };    // largura de tela do 2º quadro (asas niveladas)
+  const FR = {"megabat":[[0,0,100,113,50,56.5],[102,0,125,69,62.5,34.5],[229,0,110,88,55,44],[341,0,125,69,62.5,34.5],[468,0,108,92,54,46],[578,0,125,69,62.5,34.5]],"bigphoenix":[[0,115,99,121,49.5,60.5],[101,115,119,124,59.5,62],[222,115,108,111,54,55.5],[332,115,119,124,59.5,62],[453,115,122,122,61,61],[577,115,95,103,47.5,51.5]],"dragon":[[0,494,123,99,65.5,67],[125,494,149,60,74.5,30],[276,494,115,75,61.5,41],[393,494,149,60,74.5,30],[544,494,151,58,71.5,30],[0,595,100,102,49.5,51],[102,595,95,102,48.5,51]],"frost":[[0,368,118,119,59,119],[120,368,120,115,60,115],[242,368,118,119,59,119],[362,368,121,122,60.5,122]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
+  const WID = { megabat: 175, bigphoenix: 190, dragon: 238 };    // largura de tela do 2º quadro (asas niveladas)
   let img = null, ready = false;
   try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
   const glowAt = (g, r, col) => { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over'; };
@@ -2158,7 +2158,7 @@ const Boss2Spr = (function () {
     else if (k === 'megabat') { if (f.yell > 0) i = 4; }                                 // boca aberta só no grito/onda sônica
     else if (k === 'bigphoenix') { if (f.st === 'dive') i = 5; else if (f.st === 'warn' || f.yell > 0) i = 4; }
     else if (f.st === 'land' || f.st === 'rise') i = 0;
-    else if (f.st === 'ground' || f.st === 'warn' || f.yell > 0) i = 5; else if (f.st === 'spit') i = 4; else i = flap > 0 ? 1 : 2;
+    else if (f.st === 'ground' && f.t < 34) i = 6; else if (f.st === 'ground' || f.st === 'warn' || f.yell > 0) i = 5; else if (f.st === 'spit') i = 4; else i = flap > 0 ? 1 : 2;
     const fm = fr[i], K = WID[k] / fr[1][2] / (px ? 2 : 1), d = f.face || 1;
     g.save(); g.translate(X, Y); g.scale(d, 1);
     if (!px) {
