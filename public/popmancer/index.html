@@ -152,7 +152,7 @@ const BOSSES = {
            minions: [{ size: 2, type: 'explosive' }, { size: 2, type: 'normal' }] },
   magma: { name: 'Slime de Magma',  hp: 22, color: '#ff6b35', crown: 'king',  spit: false, fly: 'phoenix',
            minions: [{ size: 2, type: 'explosive' }] },
-  frost: { mode: 'glide', name: 'Rainha do Gelo',  hp: 28, color: '#74c0fc', crown: 'tiara', spit: true,  fly: ['bat', 'ghost', 'phoenix'],
+  frost: { name: 'Rainha do Gelo',  hp: 28, color: '#74c0fc', crown: 'tiara', spit: true,  fly: ['bat', 'ghost', 'phoenix'],
            minions: [{ size: 2, type: 'normal' }, { size: 2, type: 'explosive' }] },
 };
 
@@ -1158,7 +1158,7 @@ function updatePerks() {
     if (f.cd > 0) { f.cd--; continue; }
     for (const s of slimes.slice()) {
       if (Math.abs(s.x - f.x) > f.w / 2 + s.r * .6 || s.y + s.r < f.y - 16 || s.y - s.r > f.y + 4) continue;
-      f.cd = 18; if (s.boss) { if (s.hitCd <= 0) hitBoss(s, .5); } else popSlime(s, null); break;
+      f.cd = 18; if (s.boss) { if (s.hitCd <= 0 && !immuneTo(s, 'fire')) hitBoss(s, .5); } else popSlime(s, null); break;
     }
   }
   if (fam) {
@@ -1759,6 +1759,7 @@ function updateStrikes() {
     strikes.splice(i, 1);
     const o = k.tg; if (!(slimes.includes(o) || flyers.includes(o))) continue;
     k.x = o.x; k.y = o.y; strikeVfx(k, o);
+    if (k.kind !== 'bolt' && immuneTo(o, 'fire')) { popup(o.x, o.y - o.r - 12, 'IMUNE!', '#ffd43b', 16); continue; }
     S.arc = true;
     const dmg = ((k.kind !== 'bolt' && is('fogo')) || (k.kind === 'bolt' && is('eletro'))) ? 2 : 1;   // Piromante: fogo/meteoro; Eletromante: tempestade
     if (k.kind === 'meteor' && is('magmaista')) { const gy = groundBelow(o.x, o.y); fires.push({ x: o.x, y: gy, life: 240, w: 60, cd: 0 }); }
@@ -1771,10 +1772,14 @@ function updateStrikes() {
 
 // Nevasca: vento de gelo varre a tela e congela os slimes
 // Chefes ficam congelados só metade do tempo da Nevasca (o bônus 'Gelo de Chefe' aumenta essa fração até 100%)
-function isFz(e) { return S.freeze > 0 && (!e.boss || (S.freezeTotal || 0) - S.freeze < (S.bossFz || 0)); }
+// chefes imunes ao próprio elemento: Rainha do Gelo (Nevasca), Magma, Dragão e Fênix (fogo e meteoros)
+const IMMUNE = { frost: 'ice', magma: 'fire', dragon: 'fire', bigphoenix: 'fire' };
+const immuneTo = (e, el) => !!e.boss && IMMUNE[e.boss.key || e.k] === el;
+function isFz(e) { return S.freeze > 0 && (!e.boss || (!immuneTo(e, 'ice') && (S.freezeTotal || 0) - S.freeze < (S.bossFz || 0))); }
 function startFreeze(ticks) {
   S.freeze = Math.round((ticks || 300) * freezeMul()); S.freezeTotal = S.freeze; S.bossFz = Math.round(S.freeze * Math.min(1, .5 + .15 * up('bfrost'))); S.windSweep = 45; S.flashA = 0.55; S.flashC = '190,230,255'; sfx.freeze();
   Gfx.add('blizz', W / 2, (TOP + FLOOR) / 2);
+  for (const e of slimes.concat(flyers)) if (immuneTo(e, 'ice')) popup(e.x, e.y - e.r - 12, 'IMUNE!', '#a5d8ff', 16);
   const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
   ring(cx, cy, 130, '#bfe8ff', 30, 4);
   for (let i = 0; i < 30; i++) { const a = rnd(0, TAU), v = rnd(2, 7);
@@ -2952,7 +2957,7 @@ function drawSlime(s) {
     ctx.fillStyle = `rgba(0,0,0,${0.28 * (1 - hg * .7)})`; ctx.beginPath(); ctx.ellipse(s.x, gy + 1, r * (1 - hg * .45), r * .22, 0, 0, TAU); ctx.fill();
   }
   if (s.boss && s.boss.key === 'skel' && !BossSpr.ok(s)) { drawSkeletonKing(s, frozen); return; }
-  if (s.boss && ['knight', 'lord', 'golem', 'frost', 'queen', 'magma'].includes(s.boss.key) && !BossSpr.ok(s)) { drawBossFigure(s, frozen); return; }
+  if (s.boss && ['knight', 'lord', 'golem'].includes(s.boss.key) && !BossSpr.ok(s)) { drawBossFigure(s, frozen); return; }
   if (BossSpr.ok(s)) {
     ctx.save(); ctx.translate(s.x, s.y + r); ctx.globalAlpha = .18 + .1 * Math.sin(S.tick * .12); ctx.fillStyle = s.enraged ? '#ff2a2a' : '#ffffff'; circle(0, -r, r * 1.3); ctx.globalAlpha = 1; ctx.restore();
     ctx.globalAlpha = s.ai ? s.ai.alpha : 1; BossSpr.draw(ctx, false, s, S.tick); ctx.globalAlpha = 1;
