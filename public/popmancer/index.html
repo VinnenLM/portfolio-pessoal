@@ -1577,7 +1577,7 @@ function drawHz(g, f) {
         for (const x of [-8, 8]) for (const y of [-2.4, 2.4]) dot(x, y, 2.6, '#f1f3f5', '#343a40', 1.1);
         g.restore(); break;
       case 'wave': {
-        const col = h.col || '#b5a48a'; g.globalAlpha = .85; g.fillStyle = col; g.beginPath(); g.moveTo(h.x - 14, h.y); g.quadraticCurveTo(h.x - (h.vx > 0 ? 6 : -6), h.y - 26, h.x + (h.vx > 0 ? 12 : -12), h.y); g.closePath(); g.fill();
+        const col = h.col || '#b5a48a'; g.globalAlpha = .85; g.fillStyle = col; g.beginPath(); const dw = h.vx > 0 ? 1 : -1; g.moveTo(h.x - dw * 14, h.y); g.quadraticCurveTo(h.x - dw * 6, h.y - 26, h.x + dw * 12, h.y); g.closePath(); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1; break;
       }
       case 'orb': glo(h.x, h.y, 22, 'rgba(170,110,255,.75)'); dot(h.x, h.y, h.r, '#7048e8', '#f3f0ff', 1.8); dot(h.x - 2, h.y - 2, 2, '#e5dbff'); break;
