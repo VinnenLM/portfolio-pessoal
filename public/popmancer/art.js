@@ -502,7 +502,22 @@
   }
 
   // ---------- Visitantes mágicos ----------
+  // ---------- visitantes gerados (SpriteCook): visitors.png, 2 quadros de voo cada ----------
+  const VSHEET = new Image(); let vOk = false;
+  VSHEET.onload = () => { vOk = true; }; VSHEET.src = 'visitors.png';
+  const VFR = {"fada":[[0,0,24,23],[26,0,26,21]],"cometa":[[0,25,39,27],[41,25,43,21]],"coruja":[[0,54,29,23],[31,54,30,19]],"bau":[[0,79,27,22],[29,79,37,14]],"sorte":[[0,103,24,19],[26,103,24,19]],"dragao":[[0,124,32,27],[34,124,32,27]]};
+  const VGLOW = { fada: 'rgba(255,230,140,.45)', cometa: 'rgba(150,200,255,.5)', sorte: 'rgba(120,240,150,.4)' };
+  function visitorSprite(g, k, x, y, t, d, flash) {
+    const fr = VFR[k], f = fr[Math.sin(t * (k === 'coruja' ? .18 : .3)) > 0 ? 0 : 1], s = 1.39, bob = Math.sin(t * .08) * 1.5;
+    g.save(); g.translate(x, y + bob); g.scale(d, 1);
+    if (VGLOW[k]) glow(g, 0, 0, 26, VGLOW[k]);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(VSHEET, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s);
+    if (flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; g.drawImage(VSHEET, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s); }
+    g.restore();
+  }
   function visitor(g, k, x, y, t, d, flash) {
+    if (vOk && VFR[k]) return visitorSprite(g, k, x, y, t, d, flash);
     g.save(); g.translate(x, y); g.scale(d, 1);
     const wf = Math.sin(t * .6);
     if (k === 'fada') {
