@@ -3285,9 +3285,29 @@ function overlay(alpha = .55) { ctx.fillStyle = `rgba(0,0,0,${alpha})`; ctx.fill
 
 function button(x, y, w, h, label, col, fn) {
   menuBtns.push({ x, y, w, h, fn });
-  ctx.fillStyle = col; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
-  txt(label, x + w / 2, y + h / 2 + 1, Math.min(22, h * .5), '#fff', 'center', null);
+  const r = Math.min(14, h / 2.6), hex = /^#[0-9a-f]{6}$/i.test(col);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(x + 1, y + 4, w, h, r); ctx.fill();          // sombra
+  if (hex) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shade(col, .2)); g.addColorStop(.6, col); g.addColorStop(1, shade(col, -.25)); ctx.fillStyle = g; }
+  else ctx.fillStyle = col;
+  ctx.strokeStyle = '#140c26'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(x + 5, y + 3, w - 10, h * .38, r * .7); ctx.fill(); // brilho
+  txt(label, x + w / 2, y + h / 2 + 1, Math.min(21, h * .5), '#fff', 'center', 'rgba(0,0,0,.35)');
+}
+function menuPanel(x, y, w, h, edge = 'rgba(255,226,122,.55)') {
+  ctx.fillStyle = 'rgba(16,10,36,.72)'; ctx.strokeStyle = edge; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 5, y + 5, w - 10, h - 10, 14); ctx.stroke();
+}
+function toggleRow(x, y, w, h, label, on, fn) {   // linha de opção: texto à esquerda, chave liga/desliga à direita
+  menuBtns.push({ x, y, w, h, fn });
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+  txt(label, x + 16, y + h / 2 + 1, 17, '#fff', 'left', null);
+  const sw = 50, sh = 24, sx = x + w - sw - 12, sy = y + (h - sh) / 2;
+  ctx.fillStyle = on ? '#2f9e44' : '#4a4560'; ctx.strokeStyle = '#140c26'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, sh / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(on ? sx + sw - sh / 2 : sx + sh / 2, sy + sh / 2, sh / 2 - 3, 0, TAU); ctx.fill();
+  txt(on ? 'ON' : 'OFF', on ? sx + 16 : sx + sw - 17, sy + sh / 2 + 1, 10, on ? '#d3f9d8' : '#c8c3dc', 'center', null);
 }
 
 function drawTip() {
@@ -3342,6 +3362,7 @@ function drawMenu() {
   txt('POPMANCER', W / 2, 88, 66, '#7dff7d', 'center', '#0b3d12');
   coinCounter(W - 50, 22);
   let y = 150;
+  menuPanel(W / 2 - 190, y - 16, 380, (S.savedLevel > 0 ? 48 : 0) + 48 * 3 + 44 + 46);
   const add = (label, fn, col) => { button(W / 2 - 170, y, 340, 40, label, col, fn); y += 48; };
   if (S.savedLevel > 0) add(`Continuar · Fase ${levelTag(S.savedLevel)}`, () => newGame(S.savedLevel), '#2f9e44');
   add(S.savedLevel > 0 ? 'Novo jogo' : 'Jogar', () => newGame(0), S.savedLevel > 0 ? '#1971c2' : '#2f9e44');
@@ -3359,17 +3380,23 @@ function drawSettings() {
   menuBtns = []; drawBackground(S.setFrom === 'play' && S.cur ? S.cur.theme : 0); overlay(.55);
   txt('OPÇÕES', W / 2, 40, 38, '#ffe27a', 'center', '#5a3b00');
   if (S.resetAsk) { drawResetAsk(); return; }
-  let y = 78; const bw = 440, bx = W / 2 - bw / 2, on = '#2f9e44', off = '#5c677d';
-  const row = (label, fn, col) => { button(bx, y, bw, 36, label, col, fn); y += 41; };
-  row('Música: ' + (S.musicOn ? 'ligada' : 'desligada'), () => { setMusicOn(!S.musicOn); save(); }, S.musicOn ? on : off);
-  row('Sons: ' + (S.sfxOn ? 'ligados' : 'desligados'), () => { setSfxOn(!S.sfxOn); save(); }, S.sfxOn ? on : off);
-  if (FS_OK) { const fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement); row('Tela cheia: ' + (fsOn ? 'sim' : 'não'), toggleFS, fsOn ? on : off); }
-  row('Visual: ' + (artStyle === 'pixel' ? 'Pixel' : 'Clássico'), toggleStyle, '#6741d9');
-  row('Invencível: ' + (S.god ? 'sim' : 'não'), () => { S.god = !S.god; }, S.god ? '#f08c00' : off);
-  if (S.setFrom === 'menu') row('Tutorial', startTutorial, S.tutDone ? '#0b7285' : '#d6336c');
-  row('Resetar dados', () => { S.resetAsk = true; }, '#c92a2a');
-  if (S.setFrom === 'play') row('Voltar ao menu', () => { S.resetAsk = 'menu'; }, '#e8590c');
-  row('Voltar', closeSettings, '#495057');
+  const fsOn = FS_OK && !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const rows = 4 + (FS_OK ? 1 : 0), bw = 460, bx = W / 2 - bw / 2;
+  menuPanel(bx - 16, 66, bw + 32, rows * 40 + 8 + 58 + 44 + 14);
+  let y = 76;
+  const tg = (label, on, fn) => { toggleRow(bx, y, bw, 34, label, on, fn); y += 40; };
+  tg('Música', S.musicOn, () => { setMusicOn(!S.musicOn); save(); });
+  tg('Sons', S.sfxOn, () => { setSfxOn(!S.sfxOn); save(); });
+  if (FS_OK) tg('Tela cheia', fsOn, toggleFS);
+  tg('Visual pixel (desligado = clássico)', artStyle === 'pixel', toggleStyle);
+  tg('Invencível', !!S.god, () => { S.god = !S.god; });
+  y += 8;
+  const hw = (bw - 10) / 2;
+  if (S.setFrom === 'menu') button(bx, y, hw, 38, 'Tutorial', S.tutDone ? '#0b7285' : '#d6336c', startTutorial);
+  else button(bx, y, hw, 38, 'Voltar ao menu', '#e8590c', () => { S.resetAsk = 'menu'; });
+  button(bx + hw + 10, y, hw, 38, 'Resetar dados', '#c92a2a', () => { S.resetAsk = true; });
+  y += 50;
+  button(bx, y, bw, 40, 'Voltar', '#5f3dc4', closeSettings); y += 48;
   if (S.msgT > 0) txt(S.msg, W / 2, y + 12, 15, '#ffe27a', 'center', '#000');
 }
 function drawResetAsk() {

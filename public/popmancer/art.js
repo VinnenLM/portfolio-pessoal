@@ -389,8 +389,45 @@
 
   // ---------- mago completo ----------
   // g: contexto · sc: escala (1 = clássico, .5 = pixel) · (x, feetY) em unidades do contexto
+  // ---------- sprites gerados (SpriteCook): mages.png, um mago por retângulo [x, y, w, h] ----------
+  const SHEET = new Image(); let sheetOk = false;
+  SHEET.onload = () => { sheetOk = true; }; SHEET.src = 'mages.png';
+  const SPR = {
+    hero: [17, 5, 56, 66], fogo: [93, 5, 52, 66], bruxa: [163, 5, 58, 66], druida: [241, 9, 58, 63], necro: [385, 14, 54, 57],
+    arqui: [17, 74, 54, 70], crio: [90, 82, 57, 62], eletro: [167, 81, 51, 63], invoc: [314, 86, 50, 58], geo: [384, 85, 54, 59],
+    ilu: [20, 147, 50, 69], crono: [91, 148, 55, 68], alqui: [236, 147, 55, 69], sombra: [305, 156, 58, 60], lumi: [384, 149, 54, 67],
+    xama: [15, 218, 60, 70], magmaista: [92, 227, 53, 61], aero: [152, 225, 68, 63], sangue: [310, 227, 52, 61], demo: [448, 223, 61, 65]
+  };
+  const K = .72;   // pixel da folha → unidade lógica (o mago fica com ~45 de altura)
+  function mageSprite(g, sc, x, feetY, face, pose, anim, r, orb, o) {
+    const t = o.t || 0, k = K * sc;
+    let rot = 0, sx = o.sqx || 1, sy = o.sqy || 1, dy = 0, dx = 0;
+    if (o.hurt) { rot = -.22; dy = -2; }
+    else if (pose === 'climb') { rot = Math.sin(anim * 2) * .09; dx = Math.sin(anim * 2) * 1.5; dy = -Math.abs(Math.cos(anim * 2)) * 1.5; }
+    else if (pose === 'air') { const vy = o.vy || 0; sy *= vy < -1.5 ? 1.08 : vy > 1.5 ? .95 : 1; sx *= vy < -1.5 ? .94 : 1.03; rot = vy < -1.5 ? -.06 : .05; }
+    else if (o.walking) { dy = -Math.abs(Math.sin(anim)) * 3; rot = Math.sin(anim) * .07; sy *= 1 + Math.abs(Math.cos(anim)) * .03; }
+    else { sy *= 1 + Math.sin(t * .08) * .018; }
+    if (pose === 'shoot') rot += .1;
+    if (o.lean && !o.hurt) rot += o.lean * .6;
+    g.save(); g.translate(x + dx * sc, feetY + dy * sc); g.rotate(rot * face);
+    g.scale(face < 0 ? -sx : sx, sy);
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = sc > .75 && sc < 1.3;
+    g.drawImage(SHEET, r[0], r[1], r[2], r[3], -r[2] * k / 2, -r[3] * k, r[2] * k, r[3] * k);
+    g.imageSmoothingEnabled = sm;
+    if (pose === 'shoot') {   // brilho da magia na ponta do cajado (sempre à frente)
+      const c = o.c01 === undefined ? .5 : o.c01, px = r[2] * k * .42, py = -r[3] * k * .78, rad = (4 + (1 - c) * 9) * sc;
+      const gr = g.createRadialGradient(px, py, 0, px, py, rad * 1.6);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, orb); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = .55 + c * .45; g.fillStyle = gr; g.beginPath(); g.arc(px, py, rad * 1.6, 0, 7); g.fill(); g.globalAlpha = 1;
+    }
+    g.restore(); return true;
+  }
+
   function mage(g, sc, x, feetY, face, pose, anim, sk, orb, o) {
-    o = o || {}; const d = designOf(sk), t = o.t || 0, R = rig(pose, anim, o), cast = R.cast;
+    o = o || {};
+    const spr = sheetOk && SPR[sk && sk.id];
+    if (spr && !o.rig) return mageSprite(g, sc, x, feetY, face, pose, anim, spr, /^#[0-9a-f]{6}$/i.test(orb || '') ? orb : '#c9a6ff', o);
+    const d = designOf(sk), t = o.t || 0, R = rig(pose, anim, o), cast = R.cast;
     orb = /^#[0-9a-f]{6}$/i.test(orb || '') ? orb : '#c9a6ff';
     g.save(); g.translate(x, feetY); g.scale(sc, sc);
     if (R.climb) { back(g, d, R, sk, t); g.restore(); return true; }
