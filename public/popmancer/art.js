@@ -1,3 +1,5 @@
+// Sprites do SpriteCook guardados em arte-guardada/. Para usar de novo: mova o PNG de volta para www/ e troque a chave para true.
+var SPRITE_ART = { mages: false, visitors: false, slimes: false, fly: false };
 /* =====================================================================
    POPMANCER · arte desenhada por código
    - Art.mage: magos com esqueleto animado (um visual único por mago).
@@ -391,7 +393,7 @@
   // g: contexto · sc: escala (1 = clássico, .5 = pixel) · (x, feetY) em unidades do contexto
   // ---------- sprites gerados (SpriteCook): mages.png, um mago por retângulo [x, y, w, h] ----------
   const SHEET = new Image(); let sheetOk = false;
-  SHEET.onload = () => { sheetOk = true; }; SHEET.src = 'mages.png';
+  if (SPRITE_ART.mages) { SHEET.onload = () => { sheetOk = true; }; SHEET.src = 'mages.png'; }
   const SPR = {
     hero: [17, 5, 56, 66], fogo: [93, 5, 52, 66], bruxa: [163, 5, 58, 66], druida: [241, 9, 58, 63], necro: [385, 14, 54, 57],
     arqui: [17, 74, 54, 70], crio: [90, 82, 57, 62], eletro: [167, 81, 51, 63], invoc: [314, 86, 50, 58], geo: [384, 85, 54, 59],
@@ -504,7 +506,7 @@
   // ---------- Visitantes mágicos ----------
   // ---------- visitantes gerados (SpriteCook): visitors.png, 2 quadros de voo cada ----------
   const VSHEET = new Image(); let vOk = false;
-  VSHEET.onload = () => { vOk = true; }; VSHEET.src = 'visitors.png';
+  if (SPRITE_ART.visitors) { VSHEET.onload = () => { vOk = true; }; VSHEET.src = 'visitors.png'; }
   const VFR = {"fada":[[0,0,24,23],[26,0,26,21]],"cometa":[[0,25,39,27],[41,25,43,21]],"coruja":[[0,54,29,23],[31,54,30,19]],"bau":[[0,79,27,22],[29,79,37,14]],"sorte":[[0,103,24,19],[26,103,24,19]],"dragao":[[0,124,32,27],[34,124,32,27]]};
   const VGLOW = { fada: 'rgba(255,230,140,.45)', cometa: 'rgba(150,200,255,.5)', sorte: 'rgba(120,240,150,.4)' };
   function visitorSprite(g, k, x, y, t, d, flash) {

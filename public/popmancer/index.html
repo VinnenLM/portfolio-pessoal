@@ -1343,21 +1343,21 @@ function updateSlime(s) {
   if (s.flash > 0) s.flash--;
   if (s.sq > 0) s.sq = Math.max(0, s.sq - 0.04);
   if (s.boss && s.boss.mode) { updateWalker(s); return; }
-  s.vy += G; s.x += s.vx; s.y += s.vy;
+  s.vy += G; s.x += s.vx; s.y += s.vy; s.land = false;
   const r = s.r;
   if (s.x - r < 0) { s.x = r; s.vx = Math.abs(s.vx); }
   if (s.x + r > W) { s.x = W - r; s.vx = -Math.abs(s.vx); }
   if (s.y - r < TOP) { s.y = TOP + r; s.vy = Math.abs(s.vy); }
-  if (s.y + r > FLOOR) { s.y = FLOOR - r; s.vy = -bounceV(s.size); s.sq = 0.28; }
+  if (s.y + r > FLOOR) { s.y = FLOOR - r; s.vy = -bounceV(s.size); s.sq = 0.28; s.land = true; }
   for (const b of blocks) {
     const cx = clamp(s.x, b.x, b.x + b.w), cy = clamp(s.y, b.y, b.y + b.h);
     const dx = s.x - cx, dy = s.y - cy, d2 = dx * dx + dy * dy;
     if (d2 < r * r) {
-      if (d2 === 0) { s.y = b.y - r; s.vy = -bounceV(s.size); continue; }
+      if (d2 === 0) { s.y = b.y - r; s.vy = -bounceV(s.size); s.land = true; continue; }
       const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
       s.x += nx * (r - d); s.y += ny * (r - d);
       if (Math.abs(ny) > Math.abs(nx)) {
-        if (ny < 0) { s.vy = -bounceV(s.size); s.sq = 0.2; } else s.vy = Math.abs(s.vy);
+        if (ny < 0) { s.vy = -bounceV(s.size); s.sq = 0.2; s.land = true; } else s.vy = Math.abs(s.vy);
       } else s.vx = nx > 0 ? Math.abs(s.vx) : -Math.abs(s.vx);
     }
   }
@@ -1382,7 +1382,7 @@ function addHz(o) { if (hz.length < 90) hz.push(Object.assign({ t: 0, life: 600 
 function hzHitsPlayer(h) {
   const px = P.x + P.w / 2, py = P.y + P.h / 2, feet = P.y + P.h;
   switch (h.k) {
-    case 'wave': return feet > FLOOR - 16 && Math.abs(px - h.x) < 14;
+    case 'wave': return feet > h.y - 16 && feet < h.y + 6 && Math.abs(px - h.x) < 14;
     case 'lava': return h.t > 20 && (P.onGround || feet >= FLOOR - 2) && feet >= FLOOR - 3 && Math.abs(px - h.x) < h.w / 2 - 4;
     case 'pillar': return h.t >= h.warn && h.t < h.warn + 34 && Math.abs(px - h.x) < 15;
     case 'rock': case 'meteor': return h.t >= h.warn && Math.abs(px - h.x) < h.r + 7 && Math.abs(py - h.y) < h.r + 13;
@@ -1397,7 +1397,7 @@ function updateHz() {
     const h = hz[i]; h.t++;
     switch (h.k) {
       case 'bone': h.vy += .22; h.x += h.vx; h.y += h.vy; h.rot += h.vx * .09; if (h.y > FLOOR - 4) { burst(h.x, FLOOR - 4, '#e9ecef', 5); h.dead = 1; } else if (hzBlock(h)) { burst(h.x, h.y, '#e9ecef', 5); h.dead = 1; } break;
-      case 'wave': h.x += h.vx; if (S.tick % 3 === 0) smoke(h.x, FLOOR - 2, h.col || '#b5a48a', 1, .5); if (h.x < -20 || h.x > W + 20) h.dead = 1; break;
+      case 'wave': h.x += h.vx; if (S.tick % 3 === 0) smoke(h.x, h.y - 2, h.col || '#b5a48a', 1, .5); if (h.x < h.x0 || h.x > h.x1) h.dead = 1; break;
       case 'orb': {
         const px = P.x + P.w / 2, py = P.y + P.h / 2;
         if (h.t < h.home) { const a = Math.atan2(py - h.y, px - h.x), sp = Math.hypot(h.vx, h.vy) || 2; h.vx += (Math.cos(a) * sp - h.vx) * .045; h.vy += (Math.sin(a) * sp - h.vy) * .045; }
@@ -1438,7 +1438,11 @@ function addLava(x, w, life) {
   const pools = hz.filter(h => h.k === 'lava'); if (pools.length >= 4) { const o = pools[0]; hz.splice(hz.indexOf(o), 1); }
   addHz({ k: 'lava', x: clamp(x, w / 2, W - w / 2), y: FLOOR, w, life });
 }
-function groundWaves(x, col, sp) { for (const d of [-1, 1]) addHz({ k: 'wave', x: x + d * 20, y: FLOOR, vx: d * (sp || 3.6), col }); }
+// ondas de chão: se o chefe pousou numa plataforma, a onda corre só pela altura e pelo comprimento dela
+function groundWaves(s, col, sp) {
+  const y = groundBelow(s.x, s.y + s.r - 2), pf = y < FLOOR ? blocks.find(b => b.y === y && s.x > b.x - 2 && s.x < b.x + b.w + 2) : null;
+  for (const d of [-1, 1]) addHz({ k: 'wave', x: s.x + d * 20, y, x0: pf ? pf.x : -20, x1: pf ? pf.x + pf.w : W + 20, vx: d * (sp || 3.6), col });
+}
 function bossTell(s, text, col) { popup(s.x, s.y - s.r - 18, text, col || '#ff6b6b', 20); sfx.screech && sfx.screech(); }
 
 // ---------- IA dos chefes de chão: cada um tem um ataque próprio ----------
@@ -1458,7 +1462,7 @@ function bossAI(s) {
     else if (a.st === 'charge') {
       s.vx = a.dir * (rage ? 7.5 : 6.2); if (s.vy < -3.5) s.vy = -3.5;
       if (S.tick % 3 === 0) smoke(s.x - a.dir * s.r * .6, FLOOR - 4, '#9aa7b8', 1, .4);
-      if (s.x - s.r <= 1 || s.x + s.r >= W - 1 || a.t > 110) { a.st = 'stun'; a.t = 0; s.vx = 0; S.shake = Math.max(S.shake, 14); sfx.boom(); groundWaves(s.x, '#9fc6ff', rage ? 4.4 : 3.6); ring(s.x, FLOOR - 6, 80, '#a5d8ff', 18, 4); }
+      if (s.x - s.r <= 1 || s.x + s.r >= W - 1 || a.t > 110) { a.st = 'stun'; a.t = 0; s.vx = 0; S.shake = Math.max(S.shake, 14); sfx.boom(); groundWaves(s, '#9fc6ff', rage ? 4.4 : 3.6); ring(s.x, FLOOR - 6, 80, '#a5d8ff', 18, 4); }
     } else if (a.st === 'stun') { s.vx = 0; if (a.t > 45) { a.st = 'idle'; a.t = 0; s.vx = -a.dir * a.v0; } }
   } else if (k === 'lord') {                                   // Lorde Sombrio: some, reaparece longe e lança orbes teleguiados
     if (a.st === 'idle' && a.t > (rage ? 190 : 260)) { a.st = 'out'; a.t = 0; sfx.screech && sfx.screech(); }
@@ -1472,21 +1476,21 @@ function bossAI(s) {
   } else if (k === 'golem') {                                  // Gigante de Pedra: salto e terremoto; pedras caem do teto
     if (a.st === 'idle' && a.t > (rage ? 170 : 240) && s.y + s.r >= FLOOR - 4) { a.st = 'leap'; a.t = 0; s.vy = -10.5; s.vx = clamp((px - s.x) / 70, -4, 4); bossTell(s, 'TERREMOTO!', '#ffd43b'); }
     else if (a.st === 'leap' && landed) {
-      a.st = 'idle'; a.t = 0; s.vx = (s.vx >= 0 ? 1 : -1) * (s.spd || 1.3); S.shake = 24; sfx.boom(); groundWaves(s.x, '#a89580', rage ? 4.2 : 3.4);
+      a.st = 'idle'; a.t = 0; s.vx = (s.vx >= 0 ? 1 : -1) * (s.spd || 1.3); S.shake = 24; sfx.boom(); groundWaves(s, '#a89580', rage ? 4.2 : 3.4);
       ring(s.x, FLOOR - 4, 120, '#d9c7a8', 22, 5); smoke(s.x, FLOOR - 4, '#8a7f72', 14, 1);
       const n = rage ? 6 : 4; for (let i = 0; i < n; i++) addHz({ k: 'rock', x: clamp(px + rnd(-170, 170), 14, W - 14), y: TOP + 4, vy: 0, r: rnd(8, 12), rot: rnd(0, TAU), warn: 40 + i * 14 });
     }
   } else if (k === 'magma') {                                  // Slime de Magma: deixa lava ao pousar e entra em erupção
-    if (landed) addLava(s.x, 70, rage ? 330 : 260);
+    if (landed && s.y + s.r >= FLOOR - 4) addLava(s.x, 70, rage ? 330 : 260);
     if (a.t > (rage ? 150 : 210)) {
       a.t = 0; const n = rage ? 7 : 5; bossTell(s, 'ERUPÇÃO!', '#ff922b');
       for (let i = 0; i < n; i++) addHz({ k: 'fireball', x: s.x, y: s.y - s.r, vx: (i - (n - 1) / 2) * 1.25 + dir * .6, vy: -8 - Math.random() * 2, r: 7, pool: i % 2 === 0 });
       S.shake = Math.max(S.shake, 8); sparks(s.x, s.y - s.r, '#ffd54a', 18, 6);
     }
   } else if (k === 'queen' || k === 'frost') {                 // (já cospem gosma) — na fúria, ondas de gosma no chão
-    if (rage && landed && a.t > 120) { a.t = 0; groundWaves(s.x, k === 'frost' ? '#a5d8ff' : '#b6e03a', 3); }
+    if (rage && landed && a.t > 120) { a.t = 0; groundWaves(s, k === 'frost' ? '#a5d8ff' : '#b6e03a', 3); }
   } else if (k === 'king') {                                   // Rei Slime: na fúria, cada pouso pesado vira onda de choque
-    if (rage && landed && a.t > 140) { a.t = 0; groundWaves(s.x, '#d0bfff', 3.2); S.shake = Math.max(S.shake, 10); }
+    if (rage && landed && a.t > 140) { a.t = 0; groundWaves(s, '#d0bfff', 3.2); S.shake = Math.max(S.shake, 10); }
   }
 }
 
@@ -1554,7 +1558,7 @@ function drawHz(g, f) {
         for (const x of [-8, 8]) for (const y of [-2.4, 2.4]) dot(x, y, 2.6, '#f1f3f5', '#343a40', 1.1);
         g.restore(); break;
       case 'wave': {
-        const col = h.col || '#b5a48a'; g.globalAlpha = .85; g.fillStyle = col; g.beginPath(); g.moveTo(h.x - 14, FLOOR); g.quadraticCurveTo(h.x - (h.vx > 0 ? 6 : -6), FLOOR - 26, h.x + (h.vx > 0 ? 12 : -12), FLOOR); g.closePath(); g.fill();
+        const col = h.col || '#b5a48a'; g.globalAlpha = .85; g.fillStyle = col; g.beginPath(); g.moveTo(h.x - 14, h.y); g.quadraticCurveTo(h.x - (h.vx > 0 ? 6 : -6), h.y - 26, h.x + (h.vx > 0 ? 12 : -12), h.y); g.closePath(); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1; break;
       }
       case 'orb': glo(h.x, h.y, 22, 'rgba(170,110,255,.75)'); dot(h.x, h.y, h.r, '#7048e8', '#f3f0ff', 1.8); dot(h.x - 2, h.y - 2, 2, '#e5dbff'); break;
@@ -2100,7 +2104,7 @@ const HeroSpr = (function () {
 const SlimeSpr = (function () {
   const D = {"green":{"hue":109,"fr":[[[0,0,14,11],[16,0,12,13],[30,0,16,10],[48,0,14,11]],[[0,15,24,18],[26,15,21,21],[49,15,27,17],[78,15,24,18]],[[0,38,35,26],[37,38,30,31],[69,38,40,25],[111,38,35,26]],[[0,71,41,31],[43,71,35,37],[80,71,47,30],[129,71,41,31]]]},"blue":{"hue":201,"fr":[[[0,110,14,11],[16,110,12,13],[30,110,16,10],[48,110,14,11]],[[0,125,24,19],[26,125,21,22],[49,125,27,18],[78,125,24,19]],[[0,149,35,27],[37,149,30,32],[69,149,40,26],[111,149,35,27]],[[0,183,40,31],[42,183,34,37],[78,183,46,29],[126,183,40,31]]]},"red":{"hue":4,"fr":[[[0,222,14,11],[16,222,12,13],[30,222,16,10],[48,222,14,11]],[[0,237,24,19],[26,237,21,22],[49,237,27,18],[78,237,24,19]],[[0,261,35,27],[37,261,30,32],[69,261,40,26],[111,261,35,27]],[[0,295,40,31],[42,295,34,37],[78,295,46,29],[126,295,40,31]]]},"purple":{"hue":285,"fr":[[[0,334,14,11],[16,334,12,13],[30,334,16,10],[48,334,14,11]],[[0,349,24,19],[26,349,21,22],[49,349,27,18],[78,349,24,19]],[[0,373,35,27],[37,373,30,32],[69,373,40,26],[111,373,35,27]],[[0,407,40,31],[42,407,34,37],[78,407,46,29],[126,407,40,31]]]}};   // fr[tamanho-1] = [normal, esticado, achatado, acertado] = [x, y, w, h]
   const names = Object.keys(D), cache = {};
-  try { if (typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { for (const n of names) D[n].ok = true; }; im.src = 'slimes.png'; for (const n of names) D[n].img = im; } } catch (e) { /* sem Image: desenho vetorial */ }
+  try { if (SPRITE_ART.slimes && typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { for (const n of names) D[n].ok = true; }; im.src = 'slimes.png'; for (const n of names) D[n].img = im; } } catch (e) { /* sem Image: desenho vetorial */ }
   const hsl = hex => {
     const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn; let h = 0, sa = 0;
@@ -2150,7 +2154,7 @@ const FlySpr = (function () {
   const FR = {"bat":[[0,0,40,41,20,20.5],[42,0,47,29,23.5,14.5],[91,0,42,30,21,15],[135,0,47,29,23.5,14.5]],"ghost":[[0,43,22,29,11,14.5],[24,43,22,29,11,14.5],[48,43,22,29,11,14.5],[72,43,22,29,11,14.5]],"phoenix":[[0,74,35,42,18.5,23.5],[37,74,43,33,21.5,16.5],[82,74,42,34,20.5,13.5],[126,74,43,33,21.5,16.5],[171,74,29,34,15.5,16.5]]};   // quadro: [x, y, w, h, centroX, centroY]
   const WIDTH = { bat: 60, ghost: 30, phoenix: 64 };            // largura em px de tela do 2º quadro (asas niveladas)
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.bat, 'mid'); } ready = true; }; img.src = 'fly.png'; } } catch (e) { img = null; }
+  try { if (SPRITE_ART.fly && typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.bat, 'mid'); } ready = true; }; img.src = 'fly.png'; } } catch (e) { img = null; }
   // g = contexto; px = estilo pixel (camada com metade da resolução); (X, Y) = centro do voador na unidade do contexto
   function draw(g, px, X, Y, f, t) {
     const k = f.k; if (!ready || !FR[k] || f.boss) return false;
