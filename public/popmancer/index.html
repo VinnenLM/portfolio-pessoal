@@ -142,17 +142,17 @@ const BOSSES = {
            minions: [{ size: 2, type: 'normal' }] },
   queen: { name: 'Rainha Tóxica', hp: 20, color: '#8fd14f', crown: 'tiara', spit: true,
            minions: [{ size: 2, type: 'explosive' }, { size: 2, type: 'normal' }] },
-  skel:  { name: 'Rei Esqueleto',   hp: 16, color: '#dfe6e9', crown: 'king',  spit: false, fly: 'bat',
+  skel:  { mode: 'march', name: 'Rei Esqueleto',   hp: 16, color: '#dfe6e9', crown: 'king',  spit: false, fly: 'bat',
            minions: [{ size: 2, type: 'normal' }] },
-  knight:{ name: 'Cavaleiro Slime', hp: 18, color: '#4dabf7', crown: 'king',  spit: false, fly: 'bat',
+  knight:{ mode: 'stride', name: 'Cavaleiro Slime', hp: 18, color: '#4dabf7', crown: 'king',  spit: false, fly: 'bat',
            minions: [{ size: 2, type: 'normal' }, { size: 2, type: 'explosive' }] },
-  lord:  { name: 'Lorde Sombrio',   hp: 20, color: '#7048e8', crown: 'king',  spit: true,  fly: 'ghost',
+  lord:  { mode: 'hover', name: 'Lorde Sombrio',   hp: 20, color: '#7048e8', crown: 'king',  spit: true,  fly: 'ghost',
            minions: [{ size: 2, type: 'normal' }] },
-  golem: { name: 'Gigante de Pedra',hp: 24, color: '#868e96', crown: 'king',  spit: false, fly: 'bat',
+  golem: { mode: 'stomp', name: 'Gigante de Pedra',hp: 24, color: '#868e96', crown: 'king',  spit: false, fly: 'bat',
            minions: [{ size: 2, type: 'explosive' }, { size: 2, type: 'normal' }] },
   magma: { name: 'Slime de Magma',  hp: 22, color: '#ff6b35', crown: 'king',  spit: false, fly: 'phoenix',
            minions: [{ size: 2, type: 'explosive' }] },
-  frost: { name: 'Rainha do Gelo',  hp: 28, color: '#74c0fc', crown: 'tiara', spit: true,  fly: ['bat', 'ghost', 'phoenix'],
+  frost: { mode: 'glide', name: 'Rainha do Gelo',  hp: 28, color: '#74c0fc', crown: 'tiara', spit: true,  fly: ['bat', 'ghost', 'phoenix'],
            minions: [{ size: 2, type: 'normal' }, { size: 2, type: 'explosive' }] },
 };
 
@@ -1298,12 +1298,51 @@ function updateFlyers() {
   }
 }
 
+// Chefes que não são slimes não quicam: cada um se move do seu jeito
+//  march (Esqueleto): marcha e dá pulinhos · stride (Cavaleiro): passo firme em direção ao mago
+//  hover (Lorde): flutua em onda · stomp (Gigante): passos pesados que tremem o chão · glide (Rainha do Gelo): desliza no gelo
+function updateWalker(s) {
+  const m = s.boss.mode, w = s.w || (s.w = { t: 0, dir: Math.random() < .5 ? -1 : 1, turn: 60, hop: 70, air: false, gl: 0 }), a = s.ai, free = !a || !a.st || a.st === 'idle';
+  const px = P.x + P.w / 2, r = s.r, sp = Math.abs(s.spd) || 1.2, toward = Math.abs(px - s.x) < 16 ? 0 : px > s.x ? 1 : -1, prevBottom = s.y + r;
+  w.t++; s.land = false;
+  if (free) {
+    if (m === 'march') {
+      if (--w.turn <= 0) { w.turn = 90 + (Math.random() * 90 | 0); w.dir = Math.random() < .65 ? toward : -toward; }
+      s.vx = w.dir * sp * .95;
+      if (--w.hop <= 0 && !w.air) { w.hop = 70 + (Math.random() * 70 | 0); s.vy = -6.4; }
+    } else if (m === 'stride') {
+      s.vx = toward * sp * .55;
+      if (w.t % 38 === 0 && !w.air) { S.shake = Math.max(S.shake, 2); smoke(s.x, FLOOR - 4, '#9aa7b8', 2, .4); }
+    } else if (m === 'stomp') {
+      s.vx = toward * sp * .42;
+      if (w.t % 52 === 0 && !w.air) { S.shake = Math.max(S.shake, 4); smoke(s.x, FLOOR - 4, '#8a7f72', 3, .6); }
+    } else if (m === 'hover') {
+      if (--w.turn <= 0) { w.turn = 120 + (Math.random() * 100 | 0); w.dir = Math.random() < .5 ? toward : -toward; }
+      s.vx = w.dir * sp * (1.2 + .5 * Math.sin(w.t * .05));
+      s.y += (165 + Math.sin(w.t * .04) * 28 - s.y) * .05;
+    } else if (m === 'glide') {
+      if (--w.gl <= 0) { w.gl = 95 + (Math.random() * 40 | 0); s.vx = (Math.random() < .55 ? toward : -toward) * (rageSp(s)); }
+      else { s.vx *= .975; if (Math.abs(s.vx) > 1 && S.tick % 4 === 0) smoke(s.x - Math.sign(s.vx) * r * .5, FLOOR - 4, '#dff4ff', 1, .4); }
+    }
+  }
+  if (m !== 'hover') s.vy += G; else if (!free) s.vy = 0;
+  s.x += s.vx; s.y += s.vy;
+  if (s.x - r < 0) { s.x = r; s.vx = Math.abs(s.vx); w.dir = 1; }
+  if (s.x + r > W) { s.x = W - r; s.vx = -Math.abs(s.vx); w.dir = -1; }
+  if (s.y - r < TOP) { s.y = TOP + r; s.vy = Math.max(0, s.vy); }
+  if (m === 'hover') { s.vy = 0; return; }
+  let ground = FLOOR;
+  if (s.vy >= 0) for (const b of blocks) if (s.x > b.x && s.x < b.x + b.w && prevBottom <= b.y + 2 && s.y + r >= b.y) ground = Math.min(ground, b.y);
+  if (s.y + r >= ground) { s.y = ground - r; if (s.vy > 1) s.sq = .2; s.vy = 0; if (w.air) s.land = true; w.air = false; } else w.air = true;
+}
+const rageSp = s => s.enraged ? 4.6 : 3.4;
 function updateSlime(s) {
   if (s.slowT > 0) { if (S.tick % 7 === 0) smoke(s.x, s.y - s.r, '#bfe8ff', 1, .3); if (--s.slowT === 0) { s.vx /= .7; s.spd /= .7; } }
   if (s.imm > 0) s.imm--;
   if (s.hitCd > 0) s.hitCd--;
   if (s.flash > 0) s.flash--;
   if (s.sq > 0) s.sq = Math.max(0, s.sq - 0.04);
+  if (s.boss && s.boss.mode) { updateWalker(s); return; }
   s.vy += G; s.x += s.vx; s.y += s.vy;
   const r = s.r;
   if (s.x - r < 0) { s.x = r; s.vx = Math.abs(s.vx); }
@@ -1405,7 +1444,7 @@ function bossTell(s, text, col) { popup(s.x, s.y - s.r - 18, text, col || '#ff6b
 // ---------- IA dos chefes de chão: cada um tem um ataque próprio ----------
 function bossAI(s) {
   const a = s.ai || (s.ai = { t: Math.floor(rnd(30, 90)), st: 'idle', pvy: 0, alpha: 1 }), k = s.boss.key, rage = s.enraged;
-  const px = P.x + P.w / 2, landed = a.pvy > 0 && s.vy < 0 && s.y + s.r >= FLOOR - 2; a.pvy = s.vy; a.t++;
+  const px = P.x + P.w / 2, landed = (a.pvy > 0 && s.vy < 0 && s.y + s.r >= FLOOR - 2) || !!s.land; a.pvy = s.vy; a.t++;
   const dir = px > s.x ? 1 : -1;
   if (k === 'skel') {                                          // Rei Esqueleto: arremessa ossos em arco
     if (a.t > (rage ? 100 : 150)) {
