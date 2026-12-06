@@ -2320,33 +2320,60 @@ const Gfx = (() => {
     const s = r * 2.4 / mw; blit(g, f, fr, x, y, s, s, 0, 1 - Math.max(0, k - .8) * 5); return true;
   }
   const shield = (g, f, x, y, t) => { g.save(); g.translate(x * f, y * f); g.scale(f, f); Art.shield(g, 0, 0, 33, t, S.shieldHit > 0 ? S.shieldHit / 20 : 0); g.restore(); return true; };
-  const magnet = (g, f, x, y, t) => { if (!ok()) return false; const L = M.magnet, fr = L[(t >> 2) % 4], s = 96 / L[3][2]; blit(g, f, fr, x, y, s, s, 0, .6); return true; };
+  // ---- efeitos desenhados por código ----
+  const seeded = n => { let q = (n * 9301 + 49297) % 233280; return () => (q = (q * 9301 + 49297) % 233280) / 233280; };
+  const glowAt = (g, r, c0, c1) => { const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, c0); rg.addColorStop(1, c1 || 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = op; };
+  const flameShape = (g, w, h) => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(w * .9, -h * .15, w * .55, -h * .6, 0, -h); g.bezierCurveTo(-w * .55, -h * .6, -w * .9, -h * .15, 0, 0); g.closePath(); };
+  // Ímã: campo magnético, anéis que se fecham sobre o mago e linhas de força em arco
+  const magnet = (g, f, x, y, t) => {
+    g.save(); g.translate(x * f, y * f); g.scale(f, f); g.globalCompositeOperation = 'source-over';
+    glowAt(g, 50, 'rgba(240,101,129,.38)');
+    for (let i = 0; i < 3; i++) { const p = ((t * .018 + i / 3) % 1), r = 58 - p * 40; g.globalAlpha = Math.sin(p * Math.PI) * .75; g.strokeStyle = i % 2 ? '#ffa8c2' : '#f06595'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); }
+    g.globalAlpha = 1; g.lineWidth = 3; g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const a = t * .03 + i * Math.PI / 2; g.strokeStyle = i % 2 ? '#74c0fc' : '#ff6b81'; g.beginPath(); g.arc(0, 0, 40, a, a + .9); g.stroke(); const ax = Math.cos(a + .9) * 40, ay = Math.sin(a + .9) * 40; g.beginPath(); g.arc(ax, ay, 2.2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); }
+    g.restore(); return true;
+  };
   // efeitos temporários (ficam na própria lista; a idade vem de S.tick)
   const list = [];
-  function add(k, x, y, o) { if (!ok() && !im) return; list.push(Object.assign({ k, x, y, b: S.tick }, o || {})); if (list.length > 400) list.shift(); }
+  function add(k, x, y, o) { list.push(Object.assign({ k, x, y, b: S.tick }, o || {})); if (list.length > 400) list.shift(); }
   function fxDraw(g, f) {
-    if (!ok()) { list.length = 0; return; }
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i], age = S.tick - e.b;
       if (age < 0) { list.splice(i, 1); continue; }
-      if (e.k === 'bolt') {
-        if (age > 16) { list.splice(i, 1); continue; }
-        const L = M.bolt, fr = L[Math.min(3, age / 3 | 0)], H = Math.max(40, e.y - TOP + 6), sy = H / fr[3], sx = sy * .55;
-        blit(g, f, fr, e.x, e.y + 6, sx, sy, 0, age > 10 ? 1 - (age - 10) / 6 : 1);
-      } else if (e.k === 'fire') {
-        if (age > 18) { list.splice(i, 1); continue; }
-        const L = M.fire, fr = L[Math.min(4, age / 18 * 5 | 0)], s = 78 * (e.z || 1) / L[4][2];
-        blit(g, f, fr, e.x, e.y, s, s, 0, age > 13 ? 1 - (age - 13) / 5 : 1);
-      } else if (e.k === 'meteor') {
-        if (age > 2) { list.splice(i, 1); continue; }
-        const L = M.meteor, fr = L[(S.tick >> 1) % 4], s = 58 / L[3][2]; blit(g, f, fr, e.x, e.y, s, s);
-      } else if (e.k === 'impact') {
-        if (age > 18) { list.splice(i, 1); continue; }
-        const L = M.impact, fr = L[Math.min(3, age / 18 * 4 | 0)], s = 92 / L[3][2]; blit(g, f, fr, e.x, e.y, s, s, 0, age > 13 ? 1 - (age - 13) / 5 : 1);
-      } else if (e.k === 'blizz') {
-        if (age > 50) { list.splice(i, 1); continue; }
-        const L = M.blizz, fr = L[Math.min(3, age / 50 * 4 | 0)], s = (260 + age * 9) / L[3][2]; blit(g, f, fr, e.x, e.y, s, s * .8, 0, (1 - age / 50) * .9);
+      g.save(); g.translate(e.x * f, e.y * f); g.scale(f, f);
+      if (e.k === 'bolt') {                                                   // Raio: descarga em zigue-zague do teto até o alvo
+        if (age > 16) { list.splice(i, 1); g.restore(); continue; }
+        const R = seeded(e.b), H = Math.max(40, e.y - TOP + 6), al = age > 8 ? 1 - (age - 8) / 8 : 1, pts = [[0, 6]]; let px = 0;
+        for (let j = 1; j <= 9; j++) { px = j === 9 ? 0 : px * .55 + (R() - .5) * 34 * (age % 2 ? 1 : .7); pts.push([px, 6 - H * j / 9]); }
+        g.globalCompositeOperation = 'source-over'; g.lineJoin = 'round'; g.lineCap = 'round';
+        for (const [lw, c] of [[16, 'rgba(255,225,80,.25)'], [8, 'rgba(255,240,120,.6)'], [3, '#ffffff']]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); pts.forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+        g.globalAlpha = al; glowAt(g, 34, 'rgba(255,240,150,.8)');
+      } else if (e.k === 'fire') {                                            // Labareda: três línguas de fogo que sobem e somem
+        if (age > 18) { list.splice(i, 1); g.restore(); continue; }
+        const z = (e.z || 1), p = age / 18, hh = (26 + 34 * Math.sin(Math.min(1, p * 1.4) * Math.PI * .5)) * z * 1.4, R = seeded(e.b + 7);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = age > 13 ? 1 - (age - 13) / 5 : 1; glowAt(g, 30 * z * 1.4, 'rgba(255,120,30,.45)');
+        for (const [k, c] of [[1, '#c2331a'], [.78, '#ff7a1a'], [.5, '#ffd23d'], [.24, '#fff3b0']]) for (let j = -1; j <= 1; j++) {
+          g.save(); g.translate(j * 9 * z, 0); g.rotate(j * .14 + (R() - .5) * .1); g.fillStyle = c; flameShape(g, 10 * k * z * 1.2, hh * k * (j ? .8 : 1)); g.fill(); g.restore();
+        }
+      } else if (e.k === 'meteor') {                                          // cabeça do meteoro com rastro
+        if (age > 2) { list.splice(i, 1); g.restore(); continue; }
+        g.globalCompositeOperation = 'source-over'; const ang = -.62;
+        g.save(); g.rotate(ang); for (const [len, wd, c] of [[110, 17, 'rgba(255,80,20,.35)'], [78, 11, 'rgba(255,150,40,.6)'], [46, 6, 'rgba(255,230,140,.85)']]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, -wd); g.lineTo(len, 0); g.lineTo(0, wd); g.closePath(); g.fill(); } g.restore();
+        glowAt(g, 30, 'rgba(255,170,60,.7)'); g.globalCompositeOperation = 'source-over';
+        g.fillStyle = '#5a1d0c'; g.beginPath(); g.arc(0, 0, 12, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ff6b2a'; g.beginPath(); g.arc(-1, -1, 9.5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffd23d'; g.beginPath(); g.arc(-3, -3, 4.5, 0, Math.PI * 2); g.fill();
+      } else if (e.k === 'impact') {                                          // impacto do meteoro: clarão, anel de choque e faíscas
+        if (age > 18) { list.splice(i, 1); g.restore(); continue; }
+        const p = age / 18, R = seeded(e.b + 3); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - p * p;
+        glowAt(g, 20 + p * 62, 'rgba(255,200,90,.85)', 'rgba(255,90,20,0)');
+        g.strokeStyle = '#ffd9a0'; g.lineWidth = 5 * (1 - p) + 1; g.beginPath(); g.ellipse(0, 0, 14 + p * 70, 5 + p * 20, 0, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = '#fff1c0'; for (let j = 0; j < 10; j++) { const a = R() * Math.PI - Math.PI, d = (12 + R() * 40) * (.3 + p * 1.3); g.fillRect(Math.cos(a) * d - 1.5, Math.sin(a) * d - 1.5, 3, 3); }
+      } else if (e.k === 'blizz') {                                           // Nevasca: onda gelada que se expande e flocos girando
+        if (age > 50) { list.splice(i, 1); g.restore(); continue; }
+        const p = age / 50, rr = 130 + age * 9, R = seeded(e.b + 11); g.globalCompositeOperation = 'source-over'; g.globalAlpha = (1 - p) * .9;
+        g.save(); g.scale(1, .8); glowAt(g, rr, 'rgba(180,225,255,.35)', 'rgba(120,190,255,0)'); g.strokeStyle = 'rgba(230,246,255,.8)'; g.lineWidth = 4 * (1 - p) + 1; g.beginPath(); g.arc(0, 0, rr * .92, 0, Math.PI * 2); g.stroke(); g.restore();
+        g.fillStyle = '#fff'; for (let j = 0; j < 26; j++) { const a = R() * Math.PI * 2 + age * .03, d = R() * rr * .85, sz = 2 + R() * 2.5; g.fillRect(Math.cos(a) * d - sz / 2, Math.sin(a) * d * .8 - sz / 2, sz, sz); }
       }
+      g.restore();
     }
   }
   return { icon, coin, tip, missile, pellet, burst, shield, magnet, add, fxDraw };
@@ -3865,7 +3892,7 @@ window.__Popmancer = { setStyle, getStyle: () => artStyle, startFreeze, pickItem
   startTutorial, endTutorial, UP_MAX, hitFlyerFn: (...a) => hitFlyer(...a), startRush, genRush, bossLevel, ROSTER, FLY, startStrike, startLevel, weightedDrop, startInfinite, continueRun, askRun, saveRun, genWave, pickBonus, rollPicks, recordRun, UPS, up, leaveToMenu, TIPS, pickItem, tutUpdate, TUT_STEPS, get tutBtn() { return tutBtn; }, MAPS, openMaps, pickMap, mkFlyer, spawnVisitor, killWisp, openSettings, closeSettings, resetData, setMusicOn, setSfxOn, get gearBtn() { return gearBtn; }, get flyers() { return flyers; }, set flyers(v) { flyers = v; },
   get wisp() { return wisp; }, set wisp(v) { wisp = v; }, get wispT() { return wispT; }, set wispT(v) { wispT = v; }, get fires() { return fires; }, get strikes() { return strikes; },
   get slimes() { return slimes; }, set slimes(v) { slimes = v; }, get shots() { return shots; }, get items() { return items; },
-  get globs() { return globs; }, get hz() { return hz; }, addHz, get puddles() { return puddles; }, get ladders() { return ladders; }, get blocks() { return blocks; },
+  get globs() { return globs; }, get hz() { return hz; }, addHz, Gfx, get puddles() { return puddles; }, get ladders() { return ladders; }, get blocks() { return blocks; },
   get menuBtns() { return menuBtns; } };
 })();
 </script>
