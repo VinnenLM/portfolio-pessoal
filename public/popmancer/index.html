@@ -1494,10 +1494,16 @@ function bossAI(s) {
       for (let i = 0; i < n; i++) addHz({ k: 'fireball', x: s.x, y: s.y - s.r, vx: (i - (n - 1) / 2) * 1.25 + dir * .6, vy: -8 - Math.random() * 2, r: 7, pool: i % 2 === 0 });
       S.shake = Math.max(S.shake, 8); sparks(s.x, s.y - s.r, '#ffd54a', 18, 6);
     }
-  } else if (k === 'queen' || k === 'frost') {                 // (já cospem gosma) — na fúria, ondas de gosma no chão
-    if (rage && landed && a.t > 120) { a.t = 0; groundWaves(s, k === 'frost' ? '#a5d8ff' : '#b6e03a', 3); }
-  } else if (k === 'king') {                                   // Rei Slime: na fúria, cada pouso pesado vira onda de choque
-    if (rage && landed && a.t > 140) { a.t = 0; groundWaves(s, '#d0bfff', 3.2); S.shake = Math.max(S.shake, 10); }
+  } else if (k === 'queen' || k === 'frost' || k === 'king') {   // Pancada no chão: agacha (avisa), pula alto e cai com onda de choque
+    const col = k === 'frost' ? '#a5d8ff' : k === 'queen' ? '#b6e03a' : '#d0bfff', grounded = landed || (!!s.boss.mode && s.vy === 0);
+    if (a.st === 'idle' && grounded && a.t > (rage ? 140 : (k === 'frost' ? 300 : 230))) { a.st = 'crouch'; a.t = 0; a.vx0 = s.vx || (dir * (s.spd || 1.3)); bossTell(s, '!', col); }
+    else if (a.st === 'crouch') {
+      s.vx = 0; s.vy = 0; s.sq = .3 + Math.sin(a.t * .6) * .05; if (a.t % 6 === 0) smoke(s.x + rnd(-s.r, s.r), s.y + s.r - 4, '#bbb', 1, .4);
+      if (a.t > 36) { a.st = 'jump'; a.t = 0; s.vy = -12.5; s.vx = clamp((px - s.x) / 55, -3.2, 3.2); s.sq = 0; sfx.boss && sfx.boss(); }
+    } else if (a.st === 'jump' && a.t > 8 && (landed || (!!s.boss.mode && s.vy === 0))) {
+      a.st = 'idle'; a.t = 0; s.vx = (a.vx0 >= 0 ? 1 : -1) * Math.abs(a.vx0 || s.spd || 1.3); S.shake = Math.max(S.shake, 16); sfx.boom();
+      groundWaves(s, col, rage ? 4.2 : 3.4); ring(s.x, s.y + s.r - 6, 90, col, 18, 4); smoke(s.x, s.y + s.r - 4, '#8a7f72', 8, .8);
+    }
   }
 }
 
@@ -2824,8 +2830,8 @@ function figLimb(c, w, ...p) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; fo
 function figBlob(c, fn) { ctx.fillStyle = c; ctx.strokeStyle = FIG_OL; ctx.lineWidth = 2.4; ctx.beginPath(); fn(); ctx.fill(); ctx.stroke(); }
 function drawBossFigure(s, frozen) {
   const k = s.boss.key, a = s.ai || {}, w = s.w || {}, d = s.vx < 0 ? -1 : 1, air = Math.abs(s.vy) > .8, mv = air ? 0 : clamp(Math.abs(s.vx) / 1.4, 0, 1), ph = S.tick * (k === 'golem' ? .1 : .16) + s.id, hitFlash = s.flash > 0 && (S.tick >> 1) % 2;
-  const bnc = k === 'queen' || k === 'magma', sqx = bnc ? 1 + s.sq * .5 : 1, sqy = bnc ? 1 - s.sq * .5 + clamp(Math.abs(s.vy) * .012, 0, .12) : 1, rise = s.vy < -1, fall = s.vy > 1;
-  ctx.save(); ctx.translate(s.x, s.y + s.r); const zz = bnc ? 1.02 : 1.2; ctx.scale(d * zz * sqx, zz * sqy); ctx.globalAlpha *= (a.alpha === undefined ? 1 : a.alpha) * (hitFlash ? .55 : 1);
+  const bnc = k === 'queen' || k === 'magma' || k === 'frost', sqx = bnc ? 1 + s.sq * .5 : 1, sqy = bnc ? 1 - s.sq * .5 + clamp(Math.abs(s.vy) * .012, 0, .12) : 1, rise = s.vy < -1, fall = s.vy > 1;
+  ctx.save(); ctx.translate(s.x, s.y + s.r); const zz = bnc && k !== 'frost' ? 1.02 : 1.2; ctx.scale(d * zz * sqx, zz * sqy); ctx.globalAlpha *= (a.alpha === undefined ? 1 : a.alpha) * (hitFlash ? .55 : 1);
   if (s.enraged) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, -62, 6, 0, -62, 86); g.addColorStop(0, 'rgba(255,60,40,.33)'); g.addColorStop(1, 'rgba(255,60,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -62, 86, 0, TAU); ctx.fill(); ctx.restore(); }
   const rage = !!s.enraged, lk = clamp(((P.x + P.w / 2) - s.x) / 200, -1, 1) * d;
   if (k === 'knight') {
