@@ -402,8 +402,8 @@ const BOSS_ARENA = {
   'Cavaleiro Slime':  { blocks: [[50, 340, 140], [240, 270, 140], [430, 200, 140], [620, 270, 140]], ladders: [[70, 340, 70], [260, 270, 140], [450, 200, 210], [640, 270, 140]] },
   'Lorde Sombrio':    { blocks: [[40, 250, 150], [610, 250, 150], [330, 330, 140]], ladders: [[60, 250, 160], [720, 250, 160], [350, 330, 80]] },
   'Gigante de Pedra': { blocks: [[180, 290, 120], [500, 290, 120], [340, 190, 120]], ladders: [[190, 290, 120], [590, 290, 120], [420, 190, 220]] },
-  'Slime de Magma':   { blocks: [[120, 250, 560]], ladders: [[140, 250, 160], [640, 250, 160]] },
-  'Rainha Tóxica':    { blocks: [[140, 320, 110], [345, 250, 110], [550, 320, 110]], ladders: [[160, 320, 90], [365, 250, 160], [570, 320, 90]] },
+  'Slime de Magma':   { blocks: [[130, 310, 90], [355, 230, 90], [580, 310, 90]], ladders: [[150, 310, 100], [375, 230, 180], [600, 310, 100]] },
+  'Rainha Tóxica':    { blocks: [[320, 270, 160], [10, 340, 80], [710, 340, 80]], ladders: [[340, 270, 140], [30, 340, 70], [730, 340, 70]] },
   'Rainha do Gelo':   { blocks: [[40, 240, 150], [610, 240, 150], [250, 330, 100], [450, 330, 100]], ladders: [[60, 240, 170], [720, 240, 170], [260, 330, 80], [460, 330, 80]] },
   'Morcegão Sombrio': { blocks: [[60, 330, 180], [560, 330, 180], [300, 230, 200]], ladders: [[80, 330, 80], [670, 330, 80], [320, 230, 180]] },
   'Fênix Colossal':   { blocks: [[80, 260, 140], [580, 260, 140], [330, 330, 140]], ladders: [[100, 260, 150], [600, 260, 150], [350, 330, 80]] },
@@ -1118,6 +1118,7 @@ function explode(s) {
 }
 
 function hitBoss(s, dmg) {
+  if (S.oneHit) dmg = Math.max(dmg, s.hp);                   // modo golpe fatal: chefe cai de uma vez
   s.hp -= dmg; s.hitCd = 8; s.flash = 8; addScore(50); sfx.boss(); if (is('crio')) chill(s);
   burst(s.x, s.y - s.r * 0.3, '#fff', 6); sparks(s.x, s.y, '#fff', 10, 5); ring(s.x, s.y, s.r * 1.2, '#fff', 12, 3); S.shake = Math.max(S.shake, 6);
   if (s.hp <= 0) { killBoss(s); return; }
@@ -1195,6 +1196,7 @@ function mkFlyer(k, x, y) {
            boss: d.boss ? { name: d.boss } : null, maxhp: d.hp, enraged: false };
 }
 function hitFlyer(f, dmg, sh) {
+  if (S.oneHit && f.boss) dmg = Math.max(dmg, f.hp);
   f.hp -= dmg; f.flash = 8; f.imm = 8;
   if (f.boss) { addScore(50); S.shake = Math.max(S.shake, 5); if (f.hp <= f.maxhp / 2) f.enraged = true; }
   if (f.hp <= 0) { popFlyer(f, sh); return; }
@@ -1343,12 +1345,17 @@ function updateSlime(s) {
   if (s.flash > 0) s.flash--;
   if (s.sq > 0) s.sq = Math.max(0, s.sq - 0.04);
   if (s.boss && s.boss.mode) { updateWalker(s); return; }
+  const prevBottom = s.y + s.r;
   s.vy += G; s.x += s.vx; s.y += s.vy; s.land = false;
   const r = s.r;
   if (s.x - r < 0) { s.x = r; s.vx = Math.abs(s.vx); }
   if (s.x + r > W) { s.x = W - r; s.vx = -Math.abs(s.vx); }
   if (s.y - r < TOP) { s.y = TOP + r; s.vy = Math.abs(s.vy); }
   if (s.y + r > FLOOR) { s.y = FLOOR - r; s.vy = -bounceV(s.size); s.sq = 0.28; s.land = true; }
+  if (s.boss) {                                           // chefe quicando: plataformas são só chão (pousa por cima, atravessa por baixo e pelos lados), assim não fica preso
+    if (s.vy > 0) for (const b of blocks) if (s.x > b.x - 12 && s.x < b.x + b.w + 12 && prevBottom <= b.y + 6 && s.y + r >= b.y) { s.y = b.y - r; s.vy = -bounceV(s.size); s.sq = 0.2; s.land = true; break; }
+    return;
+  }
   for (const b of blocks) {
     const cx = clamp(s.x, b.x, b.x + b.w), cy = clamp(s.y, b.y, b.y + b.h);
     const dx = s.x - cx, dy = s.y - cy, d2 = dx * dx + dy * dy;
@@ -2858,7 +2865,7 @@ function drawSlime(s) {
     ctx.fillStyle = (S.tick >> 2) % 2 ? '#ffe27a' : '#ff7a2f'; circle(r * .35, -r * 2.25, Math.max(2.5, r * .13));
   }
   if (s.boss) {
-    ctx.fillStyle = s.boss.crown === 'king' ? '#ffd34d' : '#e599f7'; ctx.strokeStyle = '#6b4e00'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#ffd34d'; ctx.strokeStyle = '#6b4e00'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-r * .45, -r * 1.9); ctx.lineTo(-r * .45, -r * 2.3); ctx.lineTo(-r * .22, -r * 2.05);
     ctx.lineTo(0, -r * 2.35); ctx.lineTo(r * .22, -r * 2.05); ctx.lineTo(r * .45, -r * 2.3); ctx.lineTo(r * .45, -r * 1.9);
     ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -3548,7 +3555,7 @@ function drawSettings() {
   txt('OPÇÕES', W / 2, 40, 38, '#ffe27a', 'center', '#5a3b00');
   if (S.resetAsk) { drawResetAsk(); return; }
   const fsOn = FS_OK && !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const rows = 3 + (FS_OK ? 1 : 0), bw = 460, bx = W / 2 - bw / 2;
+  const rows = 4 + (FS_OK ? 1 : 0), bw = 460, bx = W / 2 - bw / 2;
   menuPanel(bx - 16, 66, bw + 32, rows * 40 + 8 + 58 + 44 + 14);
   let y = 76;
   const tg = (label, on, fn) => { toggleRow(bx, y, bw, 34, label, on, fn); y += 40; };
@@ -3556,6 +3563,7 @@ function drawSettings() {
   tg('Sons', S.sfxOn, () => { setSfxOn(!S.sfxOn); save(); });
   if (FS_OK) tg('Tela cheia', fsOn, toggleFS);
   tg('Invencível', !!S.god, () => { S.god = !S.god; });
+  tg('Chefes morrem com 1 golpe', !!S.oneHit, () => { S.oneHit = !S.oneHit; });
   y += 8;
   const hw = (bw - 10) / 2;
   if (S.setFrom === 'menu') button(bx, y, hw, 38, 'Tutorial', S.tutDone ? '#0b7285' : '#d6336c', startTutorial);
