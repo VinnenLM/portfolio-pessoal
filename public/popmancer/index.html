@@ -2175,11 +2175,14 @@ const FlySpr = (function () {
 })();
 
 // ---------- Sprites dos chefes de chão (atlas PNG embutido) ----------
+// Chefes desenhados por código (dá mais liberdade para animar). Os sprites do SpriteCook estão guardados em arte-guardada/:
+// para voltar a usá-los, mova bosses.png e bosses2.png de volta para www/ e troque a chave abaixo para true.
+const BOSS_SPRITES = false;
 const BossSpr = (function () {
   const FR = {"king":[[0,0,108,115,54,115],[110,0,110,112,55,112],[222,0,108,115,54,115],[332,0,117,114,58.5,114]],"queen":[[0,117,118,114,59,114],[120,117,120,111,60,111],[242,117,118,114,59,114],[362,117,124,114,62,114]],"skel":[[0,233,104,122,52,122],[106,233,106,118,53,118],[214,233,104,122,52,122],[320,233,114,126,57,126]],"knight":[[0,361,98,126,49,126],[100,361,100,122,50,122],[202,361,98,126,49,126],[302,361,110,122,55,122]],"lord":[[0,489,86,109,43,109],[88,489,88,106,44,106],[178,489,86,109,43,109],[266,489,125,116,62.5,116]],"golem":[[0,607,110,113,55,113],[112,607,112,110,56,110],[226,607,110,113,55,113],[338,607,123,122,61.5,122]],"magma":[[0,731,121,92,60.5,92],[123,731,123,89,61.5,89],[248,731,121,92,60.5,92],[371,731,128,100,64,100]]};   // quadros por chefe: [parado 1, parado 2, acertado, furioso] = [x, y, w, h, centroX, base]
   const SZ = { king: ['w', 138], queen: ['w', 142], skel: ['h', 118], knight: ['h', 128], lord: ['h', 128], golem: ['h', 122], magma: ['h', 128] };   // tamanho de tela do 1º quadro
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { const raw = new Image(); raw.onload = () => { img = raw; ready = true; }; raw.src = 'bosses.png'; } } catch (e) { img = null; }
+  try { if (BOSS_SPRITES && typeof Image !== 'undefined') { const raw = new Image(); raw.onload = () => { img = raw; ready = true; }; raw.src = 'bosses.png'; } } catch (e) { img = null; }
   const keyOf = s => { if (!s.boss) return null; for (const k in FR) if (BOSSES[k] === s.boss) return k; return null; };
   const ok = s => (ready && !!keyOf(s)) || (s.boss === BOSSES.frost && Boss2Spr.okFrost());
   function draw(g, px, s, t) {
@@ -2201,7 +2204,7 @@ const Boss2Spr = (function () {
   const FR = {"megabat":[[0,0,100,113,50,56.5],[102,0,125,69,62.5,34.5],[229,0,110,88,55,44],[341,0,125,69,62.5,34.5],[468,0,108,92,54,46],[578,0,125,69,62.5,34.5]],"bigphoenix":[[0,115,99,121,49.5,60.5],[101,115,119,124,59.5,62],[222,115,108,111,54,55.5],[332,115,119,124,59.5,62],[453,115,122,122,61,61],[577,115,95,103,47.5,51.5]],"dragon":[[0,494,123,99,65.5,67],[125,494,149,60,74.5,30],[276,494,115,75,61.5,41],[393,494,149,60,74.5,30],[544,494,151,58,71.5,30],[0,595,100,102,49.5,51],[102,595,95,102,48.5,51]],"frost":[[0,368,118,119,59,119],[120,368,120,115,60,115],[242,368,118,119,59,119],[362,368,121,122,60.5,122]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
   const WID = { megabat: 175, bigphoenix: 190, dragon: 238 };    // largura de tela do 2º quadro (asas niveladas)
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
+  try { if (BOSS_SPRITES && typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
   const glowAt = (g, r, col) => { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over'; };
   // (X, Y) = centro do chefe na unidade do contexto; px = estilo pixel (metade da resolução)
   function fly(g, px, X, Y, f, t) {
