@@ -715,7 +715,7 @@ const BOSS_LV = LEVELS.filter(l => l.slimes.some(d => d.boss));
 const isBossLv = L => L.slimes.some(d => d.boss) || (L.flyers || []).some(d => FLY[d.k] && FLY[d.k].boss);
 const ROSTER = ['king', 'queen', 'megabat', 'skel', 'knight', 'lord', 'golem', 'bigphoenix', 'magma', 'dragon'];   // ordem do Boss Rush
 const FLY_ARENA = { megabat: 8, bigphoenix: 9, dragon: 10 };                                                       // mapa (cenário) de cada chefe voador
-const FLY_BRIEF = { megabat: 'CHEFE VOADOR! Ele chama morcegos filhotes.', bigphoenix: 'CHEFE VOADOR! Mergulhos e ondas de choque no chão.', dragon: 'CHEFE VOADOR! Cospe bolas de fogo, desvie!' };
+const FLY_BRIEF = { megabat: 'CHEFE VOADOR! Ele chama morcegos filhotes.', bigphoenix: 'CHEFE VOADOR! Mergulhos e ondas de choque no chão.', dragon: 'CHEFE VOADOR! Cospe bolas de fogo e pousa para soltar baforadas: suba nas plataformas!' };
 function bossLevel(key, hpMul) {
   if (FLY[key] && FLY[key].boss) {
     const map = FLY_ARENA[key], lay = LEVELS.find(l => l.map === map && isBossLv(l)) || BOSS_LV[0];
@@ -1223,24 +1223,39 @@ function updateFlyers() {
       f.x += clamp((px - f.x) * .012, -.75, .75); f.y += clamp((ty - f.y) * .012 + Math.sin(f.p) * .35, -.7, .7);
       f.face = px > f.x ? 1 : -1;
     } else if (f.k === 'dragon') {
-      const rage = f.hp <= f.maxhp / 2; f.enraged = rage;
+      const rage = f.hp <= f.maxhp / 2, GY = FLOOR - 107; f.enraged = rage;          // GY: centro do dragão em pé no chão
       if (f.st === 'hover') {
         f.x += f.vx * (rage ? 1.5 : 1); if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); } else if (f.x > W - f.r) { f.x = W - f.r; f.vx = -Math.abs(f.vx); }
         f.y += (130 + Math.sin(f.p) * 12 - f.y) * .06; f.face = f.vx > 0 ? 1 : -1;
         if (f.t > (rage ? 105 : 150)) { f.st = 'warn'; f.t = 0; sfx.screech(); }
-      } else if (f.st === 'warn') {
+      } else if (f.st === 'warn') {                          // ruge no ar antes de atacar
         f.face = px > f.x ? 1 : -1; f.y += Math.sin(f.t * 1.8) * .7;
-        if (f.t > 38 && (f.nAtk = (f.nAtk || 0) + 1) % 2 === 0) { f.st = 'breath'; f.t = 0; f.ba = Math.atan2(py - f.y, px - f.x) - f.face * .5; sfx.boom(); }
-        else if (f.t > 38) {
-          const n = rage ? 5 : 3, a0 = Math.atan2(py - f.y, px - f.x);
-          for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .24; globs.push({ x: f.x + f.face * 30, y: f.y + 4, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, fire: true }); }
-          sfx.boom(); S.shake = Math.max(S.shake, 4); f.st = 'hover'; f.t = 0; f.vx = f.face * Math.abs(f.vx || 1.1);
+        if (f.t > 38) {
+          if ((f.nAtk = (f.nAtk || 0) + 1) % 2 === 0) { f.st = 'land'; f.t = 0; f.tx = px < W / 2 ? W - 130 : 130; }   // pousa do lado oposto ao mago
+          else {
+            const n = rage ? 5 : 3, a0 = Math.atan2(py - f.y, px - f.x);
+            for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .24; globs.push({ x: f.x + f.face * 30, y: f.y + 4, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, fire: true }); }
+            sfx.boom(); S.shake = Math.max(S.shake, 4); f.st = 'spit'; f.t = 0;
+          }
         }
-      }
-      if (f.st === 'breath') {                                // baforada: um jato de fogo que varre o chão
-        f.y += Math.sin(f.t * 1.8) * .4;
-        if (f.t % 2 === 0) { const an = f.ba + f.face * f.t * .012, sp = 5.2; addHz({ k: 'flame', x: f.x + f.face * 34, y: f.y + 6, vx: Math.cos(an) * sp + rnd(-.3, .3), vy: Math.sin(an) * sp + rnd(-.3, .3), r: 6, life: 42 }); }
-        if (f.t > 66) { f.st = 'hover'; f.t = 0; f.vx = f.face * Math.abs(f.vx || 1.1); }
+      } else if (f.st === 'spit') {                          // fecha a boca e volta a voar
+        if (f.t > 16) { f.st = 'hover'; f.t = 0; f.vx = f.face * Math.abs(f.vx || 1.1); }
+      } else if (f.st === 'land') {                          // desce até o chão
+        f.x += clamp((f.tx - f.x) * .06, -4, 4); f.y += clamp((GY - f.y) * .07, -5, 5);
+        if (Math.abs(f.tx - f.x) > 3) f.face = f.tx > f.x ? 1 : -1;
+        if ((Math.abs(f.y - GY) < 5 && Math.abs(f.x - f.tx) < 12) || f.t > 90) {
+          f.y = GY; f.st = 'ground'; f.t = 0; f.face = px > f.x ? 1 : -1; S.shake = Math.max(S.shake, 10); sfx.boom(); smoke(f.x, FLOOR - 4, '#8a7f72', 6, .8);
+        }
+      } else if (f.st === 'ground') {                        // no chão: puxa o ar e solta um jato contínuo rente ao chão
+        const charge = 34, dur = rage ? 150 : 120, mx = f.x + f.face * 86, my = f.y - 2;
+        if (f.t < charge) { if (f.t % 3 === 0) emit({ x: mx, y: my, vx: rnd(-.4, .4), vy: rnd(-.6, -.1), g: -.02, life: 14, r: 2.4, c: '#ffb02e' }); }
+        else if (f.t < charge + dur) {
+          if (f.t === charge) { sfx.boom(); popup(f.x, f.y - 70, 'BAFORADA!', '#ff6b35', 18); }
+          if (f.t % 2 === 0) addHz({ k: 'flame', x: mx, y: my, vx: f.face * (4.6 + rnd(-.3, .3)), vy: 3.1 + rnd(-.4, .4), r: 9, life: 70, gnd: 1 });
+          S.shake = Math.max(S.shake, 1.5);
+        } else if (f.t > charge + dur + 24) { f.st = 'rise'; f.t = 0; sfx.screech(); }
+      } else if (f.st === 'rise') {                          // decola de volta
+        f.y += (130 - f.y) * .06; if (f.t > 45) { f.st = 'hover'; f.t = 0; f.vx = f.face * Math.abs(f.vx || 1.1); }
       }
     } else {
       const big = f.k === 'bigphoenix', rage = big && f.hp <= f.maxhp / 2; if (big) f.enraged = rage;
@@ -1355,7 +1370,7 @@ function updateHz() {
         if (S.tick % 3 === 0) emit({ x: h.x, y: h.y, vx: 0, vy: -.3, g: -.01, life: 12, r: 1.8, c: '#ffd43b' });
         if (h.y >= FLOOR - 4) { h.dead = 1; sparks(h.x, FLOOR - 4, '#ffb347', 5, 3); } break;
       case 'sonic': h.x += h.vx; h.y += h.vy; h.r = Math.min(18, h.r + .12); if (h.x < -30 || h.x > W + 30 || h.y > FLOOR + 20 || h.y < TOP - 30) h.dead = 1; break;
-      case 'flame': h.x += h.vx; h.y += h.vy; h.vx *= .985; h.vy *= .985; h.r += .35; if (h.t > h.life) h.dead = 1; break;
+      case 'flame': h.x += h.vx; h.y += h.vy; h.vx *= h.gnd ? .992 : .985; h.vy *= .985; h.r += h.gnd ? .12 : .35; if (h.gnd && h.y > FLOOR - 8) { h.y = FLOOR - 8; h.vy = 0; } if (h.t > h.life || h.x < -30 || h.x > W + 30) h.dead = 1; break;
     }
     if (h.dead) { hz.splice(i, 1); continue; }
     if (S.state === 'play' && hzHitsPlayer(h)) {
@@ -1500,7 +1515,8 @@ function drawHz(g, f) {
         g.save(); g.translate(h.x, h.y); g.rotate(h.ang); g.strokeStyle = 'rgba(200,150,255,.9)';
         for (let i = 0; i < 3; i++) { g.lineWidth = 3 - i * .8; g.globalAlpha = 1 - i * .28; g.beginPath(); g.arc(-i * 6, 0, h.r - i * 2, -1, 1); g.stroke(); }
         g.globalAlpha = 1; g.restore(); break;
-      case 'flame': { const k = h.t / h.life; glo(h.x, h.y, h.r * 1.8, `rgba(255,${Math.round(180 - k * 120)},40,${.7 - k * .5})`); g.globalAlpha = 1 - k; dot(h.x, h.y, h.r * .55, k < .4 ? '#ffe066' : '#ff6b35'); g.globalAlpha = 1; break; }
+      case 'flame': { const k = h.t / h.life; glo(h.x, h.y, h.r * 1.6, `rgba(255,${Math.round(170 - k * 110)},40,${.55 - k * .4})`); g.globalAlpha = 1;
+        if (!PixFlame.draw(g, h.x, h.y + h.r * .7, clamp(h.r / 8, .5, 1.5), 1 - k * k)) { g.globalAlpha = 1 - k; dot(h.x, h.y, h.r * .55, k < .4 ? '#ffe066' : '#ff6b35'); g.globalAlpha = 1; } break; }
     }
     if (fz && h.k !== 'lava') { g.globalAlpha = .45; dot(h.x, h.k === 'wave' || h.k === 'pillar' ? FLOOR - 8 : h.y, (h.r || 10) + 3, '#a5d8ff'); g.globalAlpha = 1; }
   }
@@ -2128,28 +2144,29 @@ const BossSpr = (function () {
 
 // ---------- Sprites dos chefes voadores e da Rainha do Gelo (atlas PNG embutido) ----------
 const Boss2Spr = (function () {
-  const FR = {"megabat":[[0,0,100,113,50,56.5],[102,0,125,69,62.5,34.5],[229,0,110,88,55,44],[341,0,125,69,62.5,34.5],[468,0,108,92,54,46],[578,0,125,69,62.5,34.5]],"bigphoenix":[[0,115,99,121,49.5,60.5],[101,115,119,124,59.5,62],[222,115,108,111,54,55.5],[332,115,119,124,59.5,62],[453,115,122,122,61,61],[577,115,95,103,47.5,51.5]],"dragon":[[0,241,120,123,60,61.5],[122,241,125,96,62.5,48],[249,241,123,98,61.5,49],[374,241,125,96,62.5,48],[501,241,129,124,64.5,62],[632,241,121,125,60.5,62.5]],"frost":[[0,368,118,119,59,119],[120,368,120,115,60,115],[242,368,118,119,59,119],[362,368,121,122,60.5,122]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
+  const FR = {"megabat":[[0,0,100,113,50,56.5],[102,0,125,69,62.5,34.5],[229,0,110,88,55,44],[341,0,125,69,62.5,34.5],[468,0,108,92,54,46],[578,0,125,69,62.5,34.5]],"bigphoenix":[[0,115,99,121,49.5,60.5],[101,115,119,124,59.5,62],[222,115,108,111,54,55.5],[332,115,119,124,59.5,62],[453,115,122,122,61,61],[577,115,95,103,47.5,51.5]],"dragon":[[0,241,120,123,61.5,63],[122,241,125,96,62.5,48],[249,241,123,98,59.5,51],[374,241,125,96,62.5,48],[501,241,129,124,51.5,62],[632,241,121,125,62.5,57]],"frost":[[0,368,118,119,59,119],[120,368,120,115,60,115],[242,368,118,119,59,119],[362,368,121,122,60.5,122]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
   const WID = { megabat: 175, bigphoenix: 190, dragon: 200 };    // largura de tela do 2º quadro (asas niveladas)
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); Art.alignFrames(img, FR.dragon, 'tip', [4]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
+  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
   const glowAt = (g, r, col) => { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over'; };
   // (X, Y) = centro do chefe na unidade do contexto; px = estilo pixel (metade da resolução)
   function fly(g, px, X, Y, f, t) {
     const k = f.k; if (!ready || !WID[k]) return false;
     const fr = FR[k], flap = Math.sin(t * (k === 'dragon' ? .15 : k === 'megabat' ? .24 : .19) + (k === 'megabat' ? 0 : f.p)), rage = !!f.enraged;
     let i = flap > .4 ? 0 : flap < -.4 ? 2 : 1;
-    if (f.flash > 0) i = 3;
+    if (f.flash > 0 && !(k === 'dragon' && /land|rise|ground/.test(f.st))) i = 3;
     else if (k === 'megabat') { if (f.yell > 0) i = 4; }                                 // boca aberta só no grito/onda sônica
     else if (k === 'bigphoenix') { if (f.st === 'dive') i = 5; else if (f.st === 'warn' || f.yell > 0) i = 4; }
-    else if (f.st === 'warn' || f.st === 'breath') i = 4; else if (f.yell > 0) i = 5;
+    else if (f.st === 'land' || f.st === 'rise') i = 0;
+    else if (f.st === 'ground' || f.st === 'warn' || f.yell > 0) i = 5; else if (f.st === 'spit') i = 4; else i = flap > 0 ? 1 : 2;
     const fm = fr[i], K = WID[k] / fr[1][2] / (px ? 2 : 1), d = f.face || 1;
     g.save(); g.translate(X, Y); g.scale(d, 1);
     if (!px) {
-      if (k === 'dragon' && (f.st === 'warn' || rage)) glowAt(g, 90, f.st === 'warn' && (t >> 2) % 2 ? 'rgba(255,220,90,.5)' : 'rgba(255,70,30,.35)');
+      if (k === 'dragon' && (f.st === 'warn' || (f.st === 'ground' && f.t < 34) || rage)) glowAt(g, 90, f.st === 'warn' && (t >> 2) % 2 ? 'rgba(255,220,90,.5)' : 'rgba(255,70,30,.35)');
       else if (k === 'bigphoenix') glowAt(g, 100, f.st === 'dive' ? 'rgba(255,110,30,.55)' : f.st === 'warn' ? 'rgba(255,230,110,.6)' : rage ? 'rgba(255,70,30,.45)' : 'rgba(255,140,40,.33)');
       else if (k === 'megabat' && rage) glowAt(g, 90, (t >> 3) % 2 ? 'rgba(255,60,30,.45)' : 'rgba(255,140,60,.35)');
     }
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = false; if (f.flash > 0 && i !== 3 && (t >> 1) % 2) g.globalAlpha *= .45;
     g.drawImage(img, fm[0], fm[1], fm[2], fm[3], -fm[4] * K, -fm[5] * K, fm[2] * K, fm[3] * K);
     g.restore(); return true;
   }
@@ -2272,6 +2289,38 @@ const Gfx = (() => {
     }
   }
   return { icon, coin, tip, missile, pellet, burst, shield, magnet, add, fxDraw };
+})();
+// chama em pixel art (fogo no chão: dragãozinho, Magmaísta): 4 quadros gerados uma vez, 1 px de arte = 1.39 px de tela
+const PixFlame = (() => {
+  const FW = 15, FH = 22, frames = [];
+  const PAL = ['#4a1006', '#b3261a', '#e8601c', '#ffb02e', '#fff1a8'];   // contorno, borda, meio, miolo, núcleo
+  // 4 quadros; cada um = 3 línguas de fogo [centroX, altura, meia-largura, balanço]
+  const TG = [[[7, 21, 5.2, 0], [3.6, 12, 3, -.6], [10.6, 14, 3, .6]], [[7.4, 19, 5.2, 1.6], [3.4, 14, 3, -1], [10.8, 11, 3, .4]],
+              [[6.8, 21, 5.2, -.4], [3.8, 11, 3, -.4], [10.4, 15, 3, 1]], [[6.6, 20, 5.2, -1.6], [3.2, 13, 3, -1.2], [10.6, 12, 3, .8]]];
+  if (typeof document !== 'undefined') for (const tg of TG) {
+    const m = [];
+    for (let y = 0; y < FH; y++) { m[y] = []; for (let x = 0; x < FW; x++) { let best = -1;
+      for (const [cx, h, bw, sw] of tg) { const k = (FH - 1 - y) / h; if (k < 0 || k > 1) continue;
+        const hw = bw * (k < .28 ? .62 + 1.35 * k : Math.pow((1 - k) / .72, .85)), d = Math.abs(x - (cx + sw * k * k * 2)); if (d > hw) continue;
+        best = Math.max(best, ((hw - d) / Math.max(.7, hw)) * (1 - k * .75) + (h > 15 ? .12 : 0)); }
+      m[y][x] = best; } }
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d');
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+      const v = m[y][x]; if (v < 0) continue;
+      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => y + b < FH && (m[y + b][x + a] === undefined || m[y + b][x + a] < 0));
+      g.fillStyle = PAL[edge ? 0 : v > .8 ? 4 : v > .56 ? 3 : v > .32 ? 2 : 1]; g.fillRect(x, y, 1, 1);
+    }
+    frames.push(c);
+  }
+  const K = 1.39;
+  // g = contexto; (x, y) = base da chama; z = escala extra; a = opacidade
+  function draw(g, x, y, z, a) {
+    if (!frames.length) return false;
+    const fr = frames[((S.tick >> 3) + Math.round(x / 14)) & 3], w = FW * K * (z || 1), h = FH * K * (z || 1);
+    g.save(); g.imageSmoothingEnabled = false; if (a !== undefined) g.globalAlpha *= a;
+    g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 2), Math.round(w), Math.round(h)); g.restore(); return true;
+  }
+  return { draw };
 })();
 const Styles = {};
 Styles.classic = (function () {
@@ -2531,37 +2580,10 @@ function flame(x, y) {
     ctx.quadraticCurveTo(x + 8 * sc, y - 12 * sc, x + 7 * sc, y); ctx.closePath(); ctx.fill();
   }
 }
-// chama em pixel art (fogo no chão: dragãozinho, Magmaísta): 4 quadros gerados uma vez, 1 px de arte = 1.39 px de tela
-const PixFlame = (() => {
-  const FW = 15, FH = 22, frames = [];
-  const PAL = ['#4a1006', '#b3261a', '#e8601c', '#ffb02e', '#fff1a8'];   // contorno, borda, meio, miolo, núcleo
-  // 4 quadros; cada um = 3 línguas de fogo [centroX, altura, meia-largura, balanço]
-  const TG = [[[7, 21, 5.2, 0], [3.6, 12, 3, -.6], [10.6, 14, 3, .6]], [[7.4, 19, 5.2, 1.6], [3.4, 14, 3, -1], [10.8, 11, 3, .4]],
-              [[6.8, 21, 5.2, -.4], [3.8, 11, 3, -.4], [10.4, 15, 3, 1]], [[6.6, 20, 5.2, -1.6], [3.2, 13, 3, -1.2], [10.6, 12, 3, .8]]];
-  if (typeof document !== 'undefined') for (const tg of TG) {
-    const m = [];
-    for (let y = 0; y < FH; y++) { m[y] = []; for (let x = 0; x < FW; x++) { let best = -1;
-      for (const [cx, h, bw, sw] of tg) { const k = (FH - 1 - y) / h; if (k < 0 || k > 1) continue;
-        const hw = bw * (k < .28 ? .62 + 1.35 * k : Math.pow((1 - k) / .72, .85)), d = Math.abs(x - (cx + sw * k * k * 2)); if (d > hw) continue;
-        best = Math.max(best, ((hw - d) / Math.max(.7, hw)) * (1 - k * .75) + (h > 15 ? .12 : 0)); }
-      m[y][x] = best; } }
-    const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d');
-    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
-      const v = m[y][x]; if (v < 0) continue;
-      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => y + b < FH && (m[y + b][x + a] === undefined || m[y + b][x + a] < 0));
-      g.fillStyle = PAL[edge ? 0 : v > .8 ? 4 : v > .56 ? 3 : v > .32 ? 2 : 1]; g.fillRect(x, y, 1, 1);
-    }
-    frames.push(c);
-  }
-  const K = 1.39;
-  function draw(x, y) {
-    if (!frames.length) return flame(x, y);
-    const t = S.tick, fr = frames[((t >> 3) + Math.round(x / 14)) & 3];
-    ctx.globalCompositeOperation = 'lighter'; glow(x, y - 10, 30, 'rgba(255,130,40,' + (.22 + Math.sin(t * .3 + x) * .05) + ')'); ctx.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(fr, Math.round(x - FW * K / 2), Math.round(y - FH * K + 2), Math.round(FW * K), Math.round(FH * K)); ctx.restore();
-  }
-  return { draw };
-})();
+function pixFire(x, y) {
+  const t = S.tick; ctx.globalCompositeOperation = 'lighter'; glow(x, y - 10, 30, 'rgba(255,130,40,' + (.22 + Math.sin(t * .3 + x) * .05) + ')'); ctx.globalCompositeOperation = 'source-over';
+  if (!PixFlame.draw(ctx, x, y)) flame(x, y);
+}
 function drawBgDynamic(ti) {
   const K = THEMES[ti].kind, t = S.tick;
   if (!BgSpr.has(K)) {
@@ -2883,7 +2905,7 @@ function drawPlayer() {
 // ---- magias: hélice arcana, relâmpago persistente, mísseis ----
 function drawPerkFx() {
   const t = S.tick;
-  for (const f of fires) { ctx.save(); ctx.globalAlpha = Math.min(1, f.life / 40); for (let x = f.x - f.w / 2 + 8; x <= f.x + f.w / 2 - 8; x += 14) PixFlame.draw(x, f.y); ctx.restore(); }
+  for (const f of fires) { ctx.save(); ctx.globalAlpha = Math.min(1, f.life / 40); for (let x = f.x - f.w / 2 + 8; x <= f.x + f.w / 2 - 8; x += 14) pixFire(x, f.y); ctx.restore(); }
   if (fam) {
     ctx.save(); ctx.translate(fam.x, fam.y); const b = Math.sin(t * .15) * 2, ch = Math.min(1, fam.t / 300);
     ctx.globalCompositeOperation = 'lighter'; glow(0, b, 16 + ch * 8, `rgba(180,140,255,${.35 + ch * .35})`); ctx.globalCompositeOperation = 'source-over';
