@@ -2158,7 +2158,7 @@ const Boss2Spr = (function () {
     else if (k === 'megabat') { if (f.yell > 0) i = 4; }                                 // boca aberta só no grito/onda sônica
     else if (k === 'bigphoenix') { if (f.st === 'dive') i = 5; else if (f.st === 'warn' || f.yell > 0) i = 4; }
     else if (f.st === 'land' || f.st === 'rise') i = 0;
-    else if (f.st === 'ground' && f.t < 34) i = 6; else if (f.st === 'ground' || f.st === 'warn' || f.yell > 0) i = 5; else if (f.st === 'spit') i = 4; else i = flap > 0 ? 1 : 2;
+    else if (f.st === 'ground' && f.t < 34) i = 6; else if (f.st === 'ground') i = 5; else if (f.st === 'spit' || f.st === 'warn' || f.yell > 0) i = 4; else i = flap > 0 ? 1 : 2;
     const fm = fr[i], K = WID[k] / fr[1][2] / (px ? 2 : 1), d = f.face || 1;
     g.save(); g.translate(X, Y); g.scale(d, 1);
     if (!px) {
