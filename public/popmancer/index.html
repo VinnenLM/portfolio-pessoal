@@ -242,7 +242,7 @@ const OLD = [
     ladders: [{ x: 130, y: 300, h: 110 }, { x: 440, y: 230, h: 180 }, { x: 650, y: 300, h: 110 }],
     slimes: [{ x: 200, y: 120, size: 3, dir: 1 }, { x: 600, y: 120, size: 3, dir: -1 }, { x: 400, y: 90, size: 4, dir: 1 }] },
 
-  { name: 'Rei Slime', brief: 'CHEFE! Acerte o Rei Slime várias vezes. Cada golpe chama capangas!', theme: 3, time: 130, spd: 1.2,
+  { name: 'Rei Slime', brief: 'CHEFE! Acerte o Rei Slime várias vezes!', theme: 3, time: 130, spd: 1.2,
     blocks: [{ x: 90, y: 300, w: 150, h: 20 }, { x: 560, y: 300, w: 150, h: 20 }],
     ladders: [{ x: 110, y: 300, h: 110 }, { x: 660, y: 300, h: 110 }],
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'king' }] },
@@ -276,7 +276,7 @@ const OLD = [
     slimes: [{ x: 150, y: 100, size: 3, dir: 1 }, { x: 650, y: 100, size: 3, dir: -1 },
              { x: 400, y: 90, size: 3, dir: 1, type: 'explosive' }, { x: 300, y: 140, size: 3, dir: -1, type: 'spitter' }] },
 
-  { name: 'Rainha Tóxica', brief: 'CHEFE FINAL! Ela cospe gosma e chama capangas explosivos.', theme: 4, time: 150, spd: 1.2,
+  { name: 'Rainha Tóxica', brief: 'CHEFE FINAL! Ela cospe gosma, desvie!', theme: 4, time: 150, spd: 1.2,
     blocks: [{ x: 60, y: 290, w: 140, h: 20 }, { x: 600, y: 290, w: 140, h: 20 }],
     ladders: [{ x: 80, y: 290, h: 120 }, { x: 660, y: 290, h: 120 }],
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'queen' }] },
@@ -304,7 +304,7 @@ const LEVELS = [
     slimes: [{ x: 250, y: 120, size: 3, dir: 1 }] }),
   mkL(0, 1, { name: 'Dupla Verde', brief: 'Dois slimes grandes. Cuidado com os quiques! (PULAR: Z / Shift)', time: 70,
     slimes: [{ x: 180, y: 110, size: 3, dir: 1 }, { x: 620, y: 110, size: 3, dir: -1 }] }),
-  mkL(0, 5, { name: 'Rei Slime', brief: 'CHEFE! Acerte o Rei Slime várias vezes. Cada golpe chama capangas!', time: 130, spd: 1.2,
+  mkL(0, 5, { name: 'Rei Slime', brief: 'CHEFE! Acerte o Rei Slime várias vezes!', time: 130, spd: 1.2,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'king' }] }),
   // 2 · Dungeon
   mkL(1, 2, { name: 'Ruínas Flutuantes', brief: 'Morcegos! Eles voam em ondas e não podem ser pulados. Acerte-os!', time: 85,
@@ -312,7 +312,7 @@ const LEVELS = [
   mkL(1, 3, { name: 'Escadaria da Torre', brief: 'Suba as escadas, mas cuidado com os morcegos!', time: 100,
     slimes: [{ x: 400, y: 110, size: 3, dir: 1 }, { x: 300, y: 140, size: 3, dir: -1 }, { x: 650, y: 100, size: 2, dir: 1 }],
     flyers: [bat(120, 90), bat(700, 120)] }),
-  mkL(1, 11, { name: 'Rei Esqueleto', brief: 'CHEFE! Cada golpe liberta mais morcegos.', time: 140, spd: 1.2,
+  mkL(1, 11, { name: 'Rei Esqueleto', brief: 'CHEFE! Acerte o Rei Esqueleto várias vezes.', time: 140, spd: 1.2,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'skel' }] }),
   // 3 · Castelo
   mkL(2, 6, { name: 'Portões do Castelo', brief: 'Slimes laranja EXPLODEM. E há morcegos de guarda!', time: 95,
@@ -321,7 +321,7 @@ const LEVELS = [
   mkL(2, 4, { name: 'Salão do Trono', brief: 'Slimes rápidos e dois morcegos reais.', time: 105, spd: 1.6,
     slimes: [{ x: 200, y: 120, size: 3, dir: 1 }, { x: 600, y: 120, size: 3, dir: -1 }, { x: 400, y: 90, size: 4, dir: 1 }],
     flyers: [bat(150, 90), bat(650, 90)] }),
-  mkL(2, 5, { name: 'Cavaleiro Slime', brief: 'CHEFE! Ele convoca capangas e morcegos.', time: 140, spd: 1.3,
+  mkL(2, 5, { name: 'Cavaleiro Slime', brief: 'CHEFE! Acerte o Cavaleiro várias vezes.', time: 140, spd: 1.3,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'knight' }] }),
   // 4 · Castelo Sombrio
   mkL(3, 7, { name: 'Corredor Assombrado', brief: 'Fantasmas atravessam tudo — só podem ser atingidos quando estão visíveis!', time: 105,
@@ -339,7 +339,7 @@ const LEVELS = [
   mkL(4, 10, { name: 'Desfiladeiro', brief: 'Muitos slimes e três morcegos no ar.', time: 125, spd: 1.7,
     slimes: [{ x: 150, y: 100, size: 3, dir: 1 }, { x: 650, y: 100, size: 3, dir: -1 }, { x: 400, y: 90, size: 3, dir: 1, type: 'explosive' }, { x: 300, y: 140, size: 3, dir: -1, type: 'spitter' }],
     flyers: [bat(120, 90), bat(400, 70), bat(680, 90)] }),
-  mkL(4, 5, { name: 'Gigante de Pedra', brief: 'CHEFE! Duro como rocha. Cada golpe solta explosivos e morcegos.', time: 150, spd: 1.2,
+  mkL(4, 5, { name: 'Gigante de Pedra', brief: 'CHEFE! Duro como rocha. Cuidado com as pedras!', time: 150, spd: 1.2,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'golem' }] }),
   // 6 · Vulcão
   mkL(5, 8, { name: 'Rios de Lava', brief: 'A Fênix mergulha sobre você! Fuja quando ela tremer.', time: 115, spd: 1.6,
@@ -348,7 +348,7 @@ const LEVELS = [
   mkL(5, 6, { name: 'Cratera Ardente', brief: 'Fênix e morcego juntos sobre a cratera.', time: 110, spd: 1.5,
     slimes: [{ x: 150, y: 110, size: 3, dir: 1, type: 'explosive' }, { x: 650, y: 110, size: 3, dir: -1, type: 'explosive' }, { x: 400, y: 90, size: 3, dir: 1 }],
     flyers: [phx(250, 90), bat(600, 80)] }),
-  mkL(5, 11, { name: 'Slime de Magma', brief: 'CHEFE! Cada golpe invoca uma Fênix de fogo.', time: 155, spd: 1.3,
+  mkL(5, 11, { name: 'Slime de Magma', brief: 'CHEFE! Cuidado com a lava e as erupções!', time: 155, spd: 1.3,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'magma' }] }),
   // 7 · Pântano
   mkL(6, 7, { name: 'Brejo Sombrio', brief: 'Gosma, fantasmas e morcegos entre as árvores.', time: 110,
@@ -357,7 +357,7 @@ const LEVELS = [
   mkL(6, 9, { name: 'Pântano das Bruxas', brief: 'Gosma, explosões e dois fantasmas. A Barreira Arcana ajuda!', time: 130, spd: 1.5,
     slimes: [{ x: 150, y: 110, size: 3, dir: 1, type: 'spitter' }, { x: 650, y: 110, size: 3, dir: -1, type: 'explosive' }, { x: 400, y: 90, size: 4, dir: 1, type: 'spitter' }],
     flyers: [ghost(200, 90), ghost(600, 90)] }),
-  mkL(6, 11, { name: 'Rainha Tóxica', brief: 'CHEFE! Ela cospe gosma e chama capangas explosivos.', time: 150, spd: 1.2,
+  mkL(6, 11, { name: 'Rainha Tóxica', brief: 'CHEFE! Ela cospe gosma, desvie!', time: 150, spd: 1.2,
     slimes: [{ x: 400, y: 140, size: 6, dir: 1, boss: 'queen' }] }),
   // 8 · Reino de Gelo
   mkL(7, 4, { name: 'Planície Congelada', brief: 'Slimes azuis velozes e morcegos de gelo.', time: 110, spd: 1.9, color: '#4aa8ff',
@@ -375,7 +375,7 @@ const LEVELS = [
   mkL(8, 10, { name: 'Galeria dos Cristais', brief: 'Slimes cuspidores e morcegos entre os cristais.', time: 125, spd: 1.7,
     slimes: [{ x: 150, y: 100, size: 3, dir: 1, type: 'spitter' }, { x: 650, y: 100, size: 3, dir: -1, type: 'spitter' }, { x: 400, y: 90, size: 3, dir: 1, type: 'explosive' }],
     flyers: [bat(100, 90), bat(300, 70), bat(500, 70), bat(700, 90)] }),
-  mkL(8, 5, { name: 'Morcegão Sombrio', brief: 'CHEFE VOADOR! Ele chama morcegos filhotes.', time: 160, spd: 1.2,
+  mkL(8, 5, { name: 'Morcegão Sombrio', brief: 'CHEFE VOADOR! Ele solta ondas sônicas.', time: 160, spd: 1.2,
     slimes: [], flyers: [{ k: 'megabat', x: 400, y: 130 }] }),
   // 10 · Ninho da Fênix
   mkL(9, 6, { name: 'Ruínas Douradas', brief: 'Fênix e fantasmas sobrevoam as ruínas.', time: 125, spd: 1.7,
@@ -396,6 +396,20 @@ const LEVELS = [
   mkL(10, 5, { name: 'Dragão Rubro', brief: 'CHEFE FINAL! Cospe bolas de fogo, desvie!', time: 190, spd: 1.2,
     slimes: [], flyers: [{ k: 'dragon', x: 400, y: 130 }] }),
 ];
+// cada chefe com a sua arena: plataformas e escadas próprias
+const BOSS_ARENA = {
+  'Rei Esqueleto':    { blocks: [[300, 230, 200], [40, 320, 110], [650, 320, 110]], ladders: [[330, 230, 180], [60, 320, 90], [670, 320, 90]] },
+  'Cavaleiro Slime':  { blocks: [[50, 340, 140], [240, 270, 140], [430, 200, 140], [620, 270, 140]], ladders: [[70, 340, 70], [260, 270, 140], [450, 200, 210], [640, 270, 140]] },
+  'Lorde Sombrio':    { blocks: [[40, 250, 150], [610, 250, 150], [330, 330, 140]], ladders: [[60, 250, 160], [720, 250, 160], [350, 330, 80]] },
+  'Gigante de Pedra': { blocks: [[180, 290, 120], [500, 290, 120], [340, 190, 120]], ladders: [[190, 290, 120], [590, 290, 120], [420, 190, 220]] },
+  'Slime de Magma':   { blocks: [[120, 250, 560]], ladders: [[140, 250, 160], [640, 250, 160]] },
+  'Rainha Tóxica':    { blocks: [[140, 320, 110], [345, 250, 110], [550, 320, 110]], ladders: [[160, 320, 90], [365, 250, 160], [570, 320, 90]] },
+  'Rainha do Gelo':   { blocks: [[40, 240, 150], [610, 240, 150], [250, 330, 100], [450, 330, 100]], ladders: [[60, 240, 170], [720, 240, 170], [260, 330, 80], [460, 330, 80]] },
+  'Morcegão Sombrio': { blocks: [[60, 330, 180], [560, 330, 180], [300, 230, 200]], ladders: [[80, 330, 80], [670, 330, 80], [320, 230, 180]] },
+  'Fênix Colossal':   { blocks: [[80, 260, 140], [580, 260, 140], [330, 330, 140]], ladders: [[100, 260, 150], [600, 260, 150], [350, 330, 80]] },
+  'Dragão Rubro':     { blocks: [[250, 310, 110], [440, 310, 110], [345, 220, 110]], ladders: [[260, 310, 100], [540, 310, 100], [360, 220, 190]] },
+};
+for (const l of LEVELS) { const A = BOSS_ARENA[l.name]; if (A) { l.blocks = A.blocks.map(([x, y, w]) => ({ x, y, w, h: 20 })); l.ladders = A.ladders.map(([x, y, h]) => ({ x, y, h })); } }
 LEVELS.forEach((l, i) => { l.f = i % 3; l.i = i; });
 // Tutorial: fase especial sem tempo, sem morte, com passos guiados
 const TUT = { name: 'Tutorial', brief: '', time: 9000, map: 0, theme: 0, f: 0, i: 0, slimes: [],
@@ -715,7 +729,7 @@ const BOSS_LV = LEVELS.filter(l => l.slimes.some(d => d.boss));
 const isBossLv = L => L.slimes.some(d => d.boss) || (L.flyers || []).some(d => FLY[d.k] && FLY[d.k].boss);
 const ROSTER = ['king', 'queen', 'megabat', 'skel', 'knight', 'lord', 'golem', 'bigphoenix', 'magma', 'dragon'];   // ordem do Boss Rush
 const FLY_ARENA = { megabat: 8, bigphoenix: 9, dragon: 10 };                                                       // mapa (cenário) de cada chefe voador
-const FLY_BRIEF = { megabat: 'CHEFE VOADOR! Ele chama morcegos filhotes.', bigphoenix: 'CHEFE VOADOR! Mergulhos e ondas de choque no chão.', dragon: 'CHEFE VOADOR! Cospe bolas de fogo e pousa para soltar baforadas: suba nas plataformas!' };
+const FLY_BRIEF = { megabat: 'CHEFE VOADOR! Ele solta ondas sônicas.', bigphoenix: 'CHEFE VOADOR! Mergulhos e ondas de choque no chão.', dragon: 'CHEFE VOADOR! Cospe bolas de fogo e pousa para soltar baforadas: suba nas plataformas!' };
 function bossLevel(key, hpMul) {
   if (FLY[key] && FLY[key].boss) {
     const map = FLY_ARENA[key], lay = LEVELS.find(l => l.map === map && isBossLv(l)) || BOSS_LV[0];
@@ -723,7 +737,7 @@ function bossLevel(key, hpMul) {
   }
   const b = BOSS_LV.find(l => l.slimes.some(d => d.boss === key)), bk = b.slimes.find(d => d.boss === key);
   return { blocks: b.blocks, ladders: b.ladders, map: b.map, theme: b.theme, f: 0, i: 0, name: BOSSES[key].name, time: 130, spd: b.spd || 1.2,
-    brief: 'CHEFE! Cada golpe chama capangas.', slimes: [Object.assign({}, bk, { hpMul })], flyers: b.flyers || [] };
+    brief: 'CHEFE! Acerte-o várias vezes.', slimes: [Object.assign({}, bk, { hpMul })], flyers: b.flyers || [] };
 }
 const RUSH = ROSTER;
 function genRush(n) { return bossLevel(RUSH[Math.min(n, RUSH.length) - 1], 1 + .04 * (n - 1)); }
@@ -1108,7 +1122,6 @@ function hitBoss(s, dmg) {
   burst(s.x, s.y - s.r * 0.3, '#fff', 6); sparks(s.x, s.y, '#fff', 10, 5); ring(s.x, s.y, s.r * 1.2, '#fff', 12, 3); S.shake = Math.max(S.shake, 6);
   if (s.hp <= 0) { killBoss(s); return; }
   if (!s.enraged && s.hp <= s.maxhp / 2) { s.enraged = true; s.vx *= 1.4; s.spd *= 1.4; S.shake = 14; Music.setIntense(true); popup(s.x, s.y - s.r - 10, 'FÚRIA!', '#ff6b6b', 22); }
-  if (Math.floor(s.hp / 2) !== Math.floor((s.hp + dmg) / 2)) spawnMinion(s);
 }
 
 function spawnMinion(s) {
@@ -1215,7 +1228,7 @@ function updateFlyers() {
       f.x += f.vx * (rage ? 1.5 : 1); if (f.x < f.r) { f.x = f.r; f.vx = Math.abs(f.vx); } else if (f.x > W - f.r) { f.x = W - f.r; f.vx = -Math.abs(f.vx); }
       f.base = mb ? 205 + Math.sin(f.t * (rage ? .016 : .011) + f.p) * 125 : 222 + Math.sin(f.t * .009 + f.p) * 138;          // sobe e desce devagar; no ponto baixo ameaça o mago
       f.y = f.base + Math.sin(f.p * 1.0) * 26; f.face = f.vx > 0 ? 1 : -1;
-      if (mb && f.t % (rage ? 200 : 300) === 0 && flyers.length < 5) { sfx.screech(); for (let i = 0; i < 2; i++) flyers.push(mkFlyer('bat', f.x, f.y)); }
+      if (mb && f.t % (rage ? 200 : 300) === 0) sfx.screech();
     } else if (f.k === 'ghost') {
       const cyc = f.t % 330; f.solid = cyc < 220;
       f.alpha += ((f.solid ? .92 : .2) - f.alpha) * .12;
@@ -1337,12 +1350,14 @@ function hzHitsPlayer(h) {
     default: return Math.abs(px - h.x) < (h.r || 6) + 7 && Math.abs(py - h.y) < (h.r || 6) + 13;
   }
 }
+// projétil que bate numa plataforma some (pena, bola de fogo, pedra, meteoro, osso)
+const hzBlock = h => { for (const b of blocks) if (h.x > b.x && h.x < b.x + b.w && h.y > b.y && h.y < b.y + b.h) return true; return false; };
 function updateHz() {
   if (S.freeze > 0) return;                                  // Nevasca congela os perigos
   for (let i = hz.length - 1; i >= 0; i--) {
     const h = hz[i]; h.t++;
     switch (h.k) {
-      case 'bone': h.vy += .22; h.x += h.vx; h.y += h.vy; h.rot += h.vx * .09; if (h.y > FLOOR - 4) { burst(h.x, FLOOR - 4, '#e9ecef', 5); h.dead = 1; } break;
+      case 'bone': h.vy += .22; h.x += h.vx; h.y += h.vy; h.rot += h.vx * .09; if (h.y > FLOOR - 4) { burst(h.x, FLOOR - 4, '#e9ecef', 5); h.dead = 1; } else if (hzBlock(h)) { burst(h.x, h.y, '#e9ecef', 5); h.dead = 1; } break;
       case 'wave': h.x += h.vx; if (S.tick % 3 === 0) smoke(h.x, FLOOR - 2, h.col || '#b5a48a', 1, .5); if (h.x < -20 || h.x > W + 20) h.dead = 1; break;
       case 'orb': {
         const px = P.x + P.w / 2, py = P.y + P.h / 2;
@@ -1359,16 +1374,16 @@ function updateHz() {
           h.dead = 1; S.shake = Math.max(S.shake, 5); sfx.boom();
           if (h.k === 'meteor') { burst(h.x, FLOOR - 6, '#ff7a2f', 12); sparks(h.x, FLOOR - 6, '#ffd54a', 10, 5); ring(h.x, FLOOR - 4, 34, '#ffb347', 14, 3); }
           else { burst(h.x, FLOOR - 6, '#868e96', 10); smoke(h.x, FLOOR - 4, '#8a7f72', 5, .6); }
-        }
+        } else if (h.t >= h.warn && hzBlock(h)) { h.dead = 1; if (h.k === 'meteor') burst(h.x, h.y, '#ff7a2f', 10); else burst(h.x, h.y, '#868e96', 8); }
         break;
       case 'lava': if (h.t > h.life) h.dead = 1; else if (S.tick % 11 === 0) emit({ x: h.x + rnd(-h.w / 2.4, h.w / 2.4), y: FLOOR - 2, vx: 0, vy: rnd(-1.4, -.6), g: .05, life: 18, r: 2, c: '#ffb347' }); break;
       case 'fireball':
         h.vy += .2; h.x += h.vx; h.y += h.vy; if (S.tick % 2 === 0) emit({ x: h.x, y: h.y, vx: rnd(-.3, .3), vy: rnd(-.3, .3), g: -.02, life: 14, r: 3, c: '#ff922b' });
-        if (h.y >= FLOOR - 4 && h.vy > 0) { h.dead = 1; burst(h.x, FLOOR - 4, '#ff7a2f', 8); if (h.pool) addLava(h.x, 46, 240); } break;
+        if (h.y >= FLOOR - 4 && h.vy > 0) { h.dead = 1; burst(h.x, FLOOR - 4, '#ff7a2f', 8); if (h.pool) addLava(h.x, 46, 240); } else if (hzBlock(h)) { h.dead = 1; burst(h.x, h.y, '#ff7a2f', 8); } break;
       case 'feather':
         h.x += h.vx + Math.sin(h.t * .12 + h.p) * .8; h.y += h.vy; h.vy = Math.min(h.vy + .02, 2.6);
         if (S.tick % 3 === 0) emit({ x: h.x, y: h.y, vx: 0, vy: -.3, g: -.01, life: 12, r: 1.8, c: '#ffd43b' });
-        if (h.y >= FLOOR - 4) { h.dead = 1; sparks(h.x, FLOOR - 4, '#ffb347', 5, 3); } break;
+        if (h.y >= FLOOR - 4) { h.dead = 1; sparks(h.x, FLOOR - 4, '#ffb347', 5, 3); } else if (hzBlock(h)) { h.dead = 1; sparks(h.x, h.y, '#ffb347', 5, 3); } break;
       case 'sonic': h.x += h.vx; h.y += h.vy; h.r = Math.min(18, h.r + .12); if (h.x < -30 || h.x > W + 30 || h.y > FLOOR + 20 || h.y < TOP - 30) h.dead = 1; break;
       case 'flame': h.x += h.vx; h.y += h.vy; h.vx *= h.gnd ? .992 : .985; h.vy *= .985; h.r += h.gnd ? .12 : .35; if (h.gnd && h.y > FLOOR - 8) { h.y = FLOOR - 8; h.vy = 0; } if (h.t > h.life || h.x < -30 || h.x > W + 30) h.dead = 1; break;
     }
@@ -2093,10 +2108,10 @@ const SlimeSpr = (function () {
 
 // ---------- Sprites dos voadores comuns: morcego, fantasma, fênix pequena (atlas PNG embutido) ----------
 const FlySpr = (function () {
-  const FR = {"bat":[[0,0,40,41,20,20.5],[42,0,47,29,23.5,14.5],[91,0,42,30,21,15],[135,0,47,29,23.5,14.5]],"ghost":[[0,43,22,29,11,14.5],[24,43,22,29,11,14.5],[48,43,22,29,11,14.5],[72,43,22,29,11,14.5]],"phoenix":[[0,74,35,42,17.5,21],[37,74,43,33,21.5,16.5],[82,74,42,34,21,17],[126,74,43,33,21.5,16.5],[171,74,29,34,14.5,17]]};   // quadro: [x, y, w, h, centroX, centroY]
+  const FR = {"bat":[[0,0,40,41,20,20.5],[42,0,47,29,23.5,14.5],[91,0,42,30,21,15],[135,0,47,29,23.5,14.5]],"ghost":[[0,43,22,29,11,14.5],[24,43,22,29,11,14.5],[48,43,22,29,11,14.5],[72,43,22,29,11,14.5]],"phoenix":[[0,74,35,42,18.5,23.5],[37,74,43,33,21.5,16.5],[82,74,42,34,20.5,13.5],[126,74,43,33,21.5,16.5],[171,74,29,34,15.5,16.5]]};   // quadro: [x, y, w, h, centroX, centroY]
   const WIDTH = { bat: 60, ghost: 30, phoenix: 64 };            // largura em px de tela do 2º quadro (asas niveladas)
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.bat, 'mid'); Art.alignFrames(img, FR.phoenix, 'tip'); } ready = true; }; img.src = 'fly.png'; } } catch (e) { img = null; }
+  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.bat, 'mid'); } ready = true; }; img.src = 'fly.png'; } } catch (e) { img = null; }
   // g = contexto; px = estilo pixel (camada com metade da resolução); (X, Y) = centro do voador na unidade do contexto
   function draw(g, px, X, Y, f, t) {
     const k = f.k; if (!ready || !FR[k] || f.boss) return false;
@@ -3804,7 +3819,7 @@ window.__Popmancer = { setStyle, getStyle: () => artStyle, startFreeze, pickItem
   startTutorial, endTutorial, UP_MAX, hitFlyerFn: (...a) => hitFlyer(...a), startRush, genRush, bossLevel, ROSTER, FLY, startStrike, startLevel, weightedDrop, startInfinite, continueRun, askRun, saveRun, genWave, pickBonus, rollPicks, recordRun, UPS, up, leaveToMenu, TIPS, pickItem, tutUpdate, TUT_STEPS, get tutBtn() { return tutBtn; }, MAPS, openMaps, pickMap, mkFlyer, spawnVisitor, killWisp, openSettings, closeSettings, resetData, setMusicOn, setSfxOn, get gearBtn() { return gearBtn; }, get flyers() { return flyers; }, set flyers(v) { flyers = v; },
   get wisp() { return wisp; }, set wisp(v) { wisp = v; }, get wispT() { return wispT; }, set wispT(v) { wispT = v; }, get fires() { return fires; }, get strikes() { return strikes; },
   get slimes() { return slimes; }, set slimes(v) { slimes = v; }, get shots() { return shots; }, get items() { return items; },
-  get globs() { return globs; }, get puddles() { return puddles; }, get ladders() { return ladders; }, get blocks() { return blocks; },
+  get globs() { return globs; }, get hz() { return hz; }, addHz, get puddles() { return puddles; }, get ladders() { return ladders; }, get blocks() { return blocks; },
   get menuBtns() { return menuBtns; } };
 })();
 </script>
