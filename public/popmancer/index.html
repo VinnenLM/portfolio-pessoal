@@ -2081,10 +2081,10 @@ const FlySpr = (function () {
 
 // ---------- Sprites dos chefes de chão (atlas PNG embutido) ----------
 const BossSpr = (function () {
-  const FR = {"king":[[0,0,162,162,80.6,162.4],[164,0,163,175,81.3,175.2],[329,0,161,166,79.8,166.4],[492,0,168,174,83.2,173.6]],"queen":[[0,177,168,170,85.0,169.6],[170,177,166,174,83.5,174.4],[338,177,163,168,81.1,168.0],[503,177,178,176,90.5,176.0]],"skel":[[0,355,163,145,77.3,144.8],[165,355,155,146,72.2,146.4],[322,355,162,142,73.3,142.4],[486,355,173,150,80.2,149.6]],"knight":[[0,507,174,165,77.8,164.8],[176,507,168,166,75.4,165.6],[346,507,169,166,76.6,165.6],[517,507,182,166,87.5,165.6]],"lord":[[0,675,175,147,86.9,147.2],[177,675,180,154,92.4,153.6],[359,675,170,151,85.3,151.2],[531,675,185,157,92.8,156.8]],"golem":[[0,834,175,147,84.9,147.2],[177,834,178,161,86.1,160.8],[357,834,170,144,81.6,144.0],[529,834,191,163,94.2,163.2]],"magma":[[0,999,170,165,84.8,164.8],[172,999,183,179,90.7,179.2],[357,999,168,162,83.8,161.6],[527,999,186,182,90.0,181.6]]};   // quadros por chefe: [parado 1, parado 2, acertado, furioso] = [x, y, w, h, centroX, base]
+  const FR = {"king":[[3,1,64,70,32,70],[76,1,64,70,32,70],[149,1,64,70,32,70],[220,2,65,71,32.5,71]],"queen":[[1,74,68,71,34,71],[74,75,68,71,34,71],[147,75,67,71,33.5,71],[219,75,68,72,34,72]],"skel":[[0,151,72,67,36,67],[72,151,71,67,35.5,67],[143,151,71,66,35.5,66],[216,152,72,66,36,66]],"knight":[[0,223,70,70,35,70],[73,222,69,71,34.5,71],[145,223,69,70,34.5,70],[216,223,72,70,36,70]],"lord":[[0,297,72,64,36,64],[73,297,71,65,35.5,65],[145,297,70,64,35,64],[216,297,72,65,36,65]],"golem":[[0,368,72,63,36,63],[73,368,71,66,35.5,66],[145,368,70,62,35,62],[216,369,72,64,36,64]],"magma":[[1,438,69,69,34.5,69],[72,438,72,72,36,72],[146,439,68,67,34,67],[215,438,73,73,36.5,73]]};   // quadros por chefe: [parado 1, parado 2, acertado, furioso] = [x, y, w, h, centroX, base]
   const SZ = { king: ['w', 138], queen: ['w', 142], skel: ['h', 118], knight: ['h', 128], lord: ['h', 128], golem: ['h', 122], magma: ['h', 128] };   // tamanho de tela do 1º quadro
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { const raw = new Image(); raw.onload = () => { img = window.Art ? Art.recolor(raw, [0, 177, 700, 178], [280, 352], 96, .12) : raw; ready = true; }; raw.src = __A[12]; } } catch (e) { img = null; }
+  try { if (typeof Image !== 'undefined') { const raw = new Image(); raw.onload = () => { img = raw; ready = true; }; raw.src = 'bosses.png'; } } catch (e) { img = null; }
   const keyOf = s => { if (!s.boss) return null; for (const k in FR) if (BOSSES[k] === s.boss) return k; return null; };
   const ok = s => (ready && !!keyOf(s)) || (s.boss === BOSSES.frost && Boss2Spr.okFrost());
   function draw(g, px, s, t) {
@@ -2094,7 +2094,7 @@ const BossSpr = (function () {
     const K = z[1] / fr[0][z[0] === 'w' ? 2 : 3] / (px ? 2 : 1), d = s.vx < 0 ? -1 : 1;
     const x = px ? Math.round(s.x / 2) : s.x, y = px ? Math.round((s.y + s.r) / 2) : s.y + s.r;
     g.save(); g.translate(x, y); g.scale(d * (1 + (s.sq || 0) * .5), 1 - (s.sq || 0) * .5);
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.imageSmoothingEnabled = false;
     g.drawImage(img, fm[0], fm[1], fm[2], fm[3], -fm[4] * K, -fm[5] * K, fm[2] * K, fm[3] * K);
     g.restore(); return true;
   }
@@ -2103,10 +2103,10 @@ const BossSpr = (function () {
 
 // ---------- Sprites dos chefes voadores e da Rainha do Gelo (atlas PNG embutido) ----------
 const Boss2Spr = (function () {
-  const FR = {"megabat":[[0,0,224,128,112.7,58.5],[226,0,228,107,115.7,48.0],[456,0,222,108,117.0,61.4],[680,0,222,106,116.7,59.5],[904,0,233,126,119.6,57.4],[1139,0,195,104,112.2,53.7]],"bigphoenix":[[0,130,221,154,105.5,75.0],[223,130,226,131,105.0,64.3],[451,130,217,122,109.8,65.5],[670,130,215,118,100.0,58.2],[887,130,225,149,104.0,72.6],[1114,130,210,126,106.5,74.1]],"dragon":[[0,286,226,150,109.4,68.1],[228,286,226,134,108.8,61.2],[456,286,214,126,109.0,62.3],[672,286,214,118,104.8,54.4],[888,286,251,148,92.0,62.3],[1141,286,214,138,104.8,64.5]],"frost":[[0,438,244,175,123.9,175.2],[246,438,234,176,118.6,176.0],[482,438,232,176,114.9,176.0],[716,438,238,182,117.2,181.6]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
+  const FR = {"megabat":[[1,11,81,51,40.5,25.5],[84,11,86,43,43,21.5],[172,12,92,43,46,21.5],[268,12,85,43,42.5,21.5],[353,12,85,49,42.5,24.5],[439,13,71,40,35.5,20]],"bigphoenix":[[0,79,83,63,41.5,31.5],[84,81,85,54,42.5,27],[173,83,85,50,42.5,25],[269,83,83,48,41.5,24],[355,83,80,59,40,29.5],[436,85,72,48,36,24]],"dragon":[[0,154,83,63,41.5,31.5],[83,157,84,54,42,27],[172,158,86,53,43,26.5],[268,157,85,51,42.5,25.5],[355,157,80,59,40,29.5],[436,159,76,54,38,27]],"frost":[[5,220,71,68,35.5,68],[83,220,71,68,35.5,68],[227,220,63,68,31.5,68],[290,220,74,68,37,68]]};   // voadores: [asa cima, asa meio, asa baixo, acertado, 4º, 5º] = [x, y, w, h, centroX, centroY]; frost: [parado 1, parado 2, acertado, furioso] (ancora na base)
   const WID = { megabat: 165, bigphoenix: 205, dragon: 205 };    // largura de tela do 1º quadro
   let img = null, ready = false;
-  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); Art.alignFrames(img, FR.dragon, 'tip', [4]); } ready = true; }; img.src = __A[13]; } } catch (e) { img = null; }
+  try { if (typeof Image !== 'undefined') { img = new Image(); img.onload = () => { if (window.Art) { Art.alignFrames(img, FR.megabat, 'mid'); Art.alignFrames(img, FR.bigphoenix, 'tip', [5]); Art.alignFrames(img, FR.dragon, 'tip', [4]); } ready = true; }; img.src = 'bosses2.png'; } } catch (e) { img = null; }
   const glowAt = (g, r, col) => { g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-over'; };
   // (X, Y) = centro do chefe na unidade do contexto; px = estilo pixel (metade da resolução)
   function fly(g, px, X, Y, f, t) {
@@ -2124,7 +2124,7 @@ const Boss2Spr = (function () {
       else if (k === 'bigphoenix') glowAt(g, 100, f.st === 'dive' ? 'rgba(255,110,30,.55)' : f.st === 'warn' ? 'rgba(255,230,110,.6)' : rage ? 'rgba(255,70,30,.45)' : 'rgba(255,140,40,.33)');
       else if (k === 'megabat' && rage) glowAt(g, 90, (t >> 3) % 2 ? 'rgba(255,60,30,.45)' : 'rgba(255,140,60,.35)');
     }
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.imageSmoothingEnabled = false;
     g.drawImage(img, fm[0], fm[1], fm[2], fm[3], -fm[4] * K, -fm[5] * K, fm[2] * K, fm[3] * K);
     g.restore(); return true;
   }
@@ -2134,7 +2134,7 @@ const Boss2Spr = (function () {
     const fr = FR.frost, i = s.flash > 0 ? 2 : s.enraged ? 3 : Math.floor((t + s.id * 7) / 24) % 2, fm = fr[i], K = 150 / fr[0][2] / (px ? 2 : 1), d = s.vx < 0 ? -1 : 1;
     const x = px ? Math.round(s.x / 2) : s.x, y = px ? Math.round((s.y + s.r) / 2) : s.y + s.r;
     g.save(); g.translate(x, y); g.scale(d * (1 + (s.sq || 0) * .5), 1 - (s.sq || 0) * .5);
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.imageSmoothingEnabled = false;
     g.drawImage(img, fm[0], fm[1], fm[2], fm[3], -fm[4] * K, -fm[5] * K, fm[2] * K, fm[3] * K);
     g.restore(); return true;
   }
