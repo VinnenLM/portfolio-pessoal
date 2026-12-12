@@ -68,29 +68,29 @@
       <p><b>Fundir</b>: você escolhe o item principal e os materiais. <b>Fundir tudo</b>: junta só itens iguais que já existiam; os criados ficam para você decidir.</p>
       <p>A sucata gasta em aprimoramentos volta ao fundir ou ao <b>Resetar</b> um item.</p>
     </div>
-    <button class="btn green big" id="ok" style="margin-top:8px;width:100%">Entendi</button>`),J(`#ok`,()=>Z())}var Ki=null,qi=null;function Ji(){let t=G.querySelector(`.screen`)?.scrollTop??0,n=new Set(Object.values(g.equipped));qi&&g.equipped[qi]&&(qi=null);let r=e=>!qi||_e(e)===qi,i=zi(g.inventory),a=[...i.filter(r),...i.filter(e=>!r(e))],o=l.find(e=>e.id===qi)?.name,s=Vi(),c=g.inventory.some(De),u=e.find(e=>e.id===g.hero)??e[0],d=Object.entries(Ne()).map(([e,t])=>re(e).perk.name+(t>1?` ${`★`.repeat(t)}`:``)),f=e=>{let t=g.inventory.find(t=>t.id===g.equipped[e.id]);return t?Fi(t,t.id===Ki,!1,`<span class="sname">${K(e.name)}</span>`):`<div class="slot empty ${qi===e.id?`picking`:``}" data-slot="${e.id}"><img src="${C(e.id)}"><span class="sname">${K(e.name)}</span></div>`},p=Ii.find(([e])=>e===g.invSort)?.[1]??Ii[0][1];_i(`<div class="screen">${wi(`INVENTÁRIO`)}<div class="content">
+    <button class="btn green big" id="ok" style="margin-top:8px;width:100%">Entendi</button>`),J(`#ok`,()=>Z())}var Ki=null,qi=null;function Ji(){let t=G.querySelector(`.screen`)?.scrollTop??0,n=new Set(Object.values(g.equipped));qi&&g.equipped[qi]&&(qi=null);let r=e=>!qi||_e(e)===qi,i=zi(g.inventory),a=i.filter(r);qi&&a.sort((e,t)=>t.grade-e.grade||t.level-e.level||v(e).localeCompare(v(t)));let o=[...a,...i.filter(e=>!r(e))],s=l.find(e=>e.id===qi)?.name,c=Vi(),u=g.inventory.some(De),d=e.find(e=>e.id===g.hero)??e[0],f=Object.entries(Ne()).map(([e,t])=>re(e).perk.name+(t>1?` ${`★`.repeat(t)}`:``)),p=e=>{let t=g.inventory.find(t=>t.id===g.equipped[e.id]);return t?Fi(t,t.id===Ki,!1,`<span class="sname">${K(e.name)}</span>`):`<div class="slot empty ${qi===e.id?`picking`:``}" data-slot="${e.id}"><img src="${C(e.id)}"><span class="sname">${K(e.name)}</span></div>`},m=Ii.find(([e])=>e===g.invSort)?.[1]??Ii[0][1];_i(`<div class="screen">${wi(`INVENTÁRIO`)}<div class="content">
     <div class="panel loadout">
-      <div class="lo-col">${f(l[0])}${f(l[1])}</div>
-      <div class="lo-hero"><img class="robot" src="${ln(u.id,4)}" alt=""><div class="pix">${K(u.name)}</div></div>
-      <div class="lo-col">${f(l[2])}${f(l[3])}</div>
+      <div class="lo-col">${p(l[0])}${p(l[1])}</div>
+      <div class="lo-hero"><img class="robot" src="${ln(d.id,4)}" alt=""><div class="pix">${K(d.name)}</div></div>
+      <div class="lo-col">${p(l[2])}${p(l[3])}</div>
     </div>
     <div class="panel hero-stats">
       ${Wi(null)}
-      ${d.length?`<div class="hs-perks">★ ${d.map(K).join(` · `)}</div>`:``}
+      ${f.length?`<div class="hs-perks">★ ${f.map(K).join(` · `)}</div>`:``}
     </div>
     <div class="inv-tools">
       <div class="sorts">
-        <button class="btn tab on" id="sortCycle">Ordem: ${p}</button>
+        <button class="btn tab on" id="sortCycle" ${qi?`disabled`:``}>Ordem: ${qi?`Raridade`:m}</button>
         <button class="btn tab help-btn" id="help" aria-label="Como funciona a fusão">?</button>
       </div>
       <div class="merge-btns">
-        <button class="btn purple" id="mergepick" ${c?``:`disabled`}>Fundir</button>
-        <button class="btn green" id="automerge" ${s?``:`disabled`}>Fundir tudo</button>
+        <button class="btn purple" id="mergepick" ${u?``:`disabled`}>Fundir</button>
+        <button class="btn green" id="automerge" ${c?``:`disabled`}>Fundir tudo</button>
       </div>
     </div>
     <div class="panel">
-      ${qi?`<div class="note filter-note">${i.some(r)?`Mostrando: <b>${K(o)}</b>`:`Você não tem item do tipo <b>${K(o)}</b>`} · toque no espaço de novo para voltar</div>`:``}
-      ${a.length?`<div class="inv">${a.map(e=>`<div class="inv-cell ${r(e)?``:`off`}">${Fi(e,e.id===Ki,n.has(e.id))}</div>`).join(``)}</div>`:`<div class="note">Nenhum item ainda. Abra baús nas partidas!</div>`}
+      ${qi?`<div class="note filter-note">${i.some(r)?`Mostrando: <b>${K(s)}</b>, do melhor para o pior`:`Você não tem item do tipo <b>${K(s)}</b>`} · toque no espaço de novo para voltar</div>`:``}
+      ${o.length?`<div class="inv">${o.map(e=>`<div class="inv-cell ${r(e)?``:`off`}">${Fi(e,e.id===Ki,n.has(e.id))}</div>`).join(``)}</div>`:`<div class="note">Nenhum item ainda. Abra baús nas partidas!</div>`}
       <div class="note" style="margin:8px 0 0">${g.inventory.length} itens</div>
     </div>
   </div></div>`),G.querySelector(`.screen`).scrollTop=t,J(`#back`,()=>{Ki=null,qi=null,Y()}),J(`[data-slot]`,e=>{let t=e.dataset.slot;qi=qi===t?null:t,Ji()}),J(`[data-item]`,e=>Zi(e.dataset.item)),J(`#sortCycle`,()=>{let e=Ii.findIndex(([e])=>e===g.invSort);g.invSort=Ii[(e+1)%Ii.length][0],_(),Ji()}),J(`#help`,()=>Gi()),J(`#statsToggle`,()=>{Ui=!Ui,Ji()}),J(`#mergepick`,()=>Qi(null,[])),J(`#automerge`,()=>{let e=Ae();e.results.length?(W(`merge`,e.results.length),Ki=null,_(),L(`chest`),$i(e.results,e.refund)):L(`error`)})}function Yi(e){let t=g.equipped[_e(e)]===e.id,n={...g.equipped};t?delete n[_e(e)]:n[_e(e)]=e.id;let r=Hi(g.equipped),i=Hi(n),a=r.map((e,t)=>{let n=i[t].v-e.v;if(Math.abs(n)<1e-6)return``;let r=e.inv?n<0:n>0;return`<div>${w(e.k)}<span class="sl">${e.l}</span><b>${e.f(e.v)} → ${e.f(i[t].v)}</b><span class="${r?`up`:`down`}">${r?`▲`:`▼`}</span></div>`}).join(``)+Xi(e,t),o=!t&&g.inventory.find(t=>t.id===g.equipped[_e(e)]);return`<div class="sec-title">${t?`Se remover`:o?`Se trocar por este (sai ${K(v(o))})`:`Se equipar`}</div>
