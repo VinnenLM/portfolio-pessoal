@@ -300,7 +300,7 @@
     <div class="line">
       <div class="chip">${w(`skull`)} <span id="kills">0</span></div>
       <div class="timer" id="timer">0:00</div>
-      <div style="display:flex;gap:6px;align-items:center"><div class="chip">${w(`scrap`)} <span id="scr">0</span></div><button class="btn gray pause" id="pause">II</button></div>
+      <div style="display:flex;gap:6px;align-items:center"><div class="chip">${w(`scrap`)} <span id="scr">0</span></div><button class="btn gray pause" id="pause" aria-label="Pausar"></button></div>
     </div>
     <div class="timeline" id="tl">
       <div class="tl-track"><div class="tl-fill"></div></div>
