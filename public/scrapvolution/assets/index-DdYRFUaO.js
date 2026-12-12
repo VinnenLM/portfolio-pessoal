@@ -22,7 +22,7 @@
         <div class="t">MAPA ${e+1} · ${q(t.name)}</div>
         <img class="boss-thumb" src="${ln(i.id,2)}" alt="">
         <div class="d">Chefe: <b style="color:#ff8a7a">${q(i.name)}</b> ${g.cleared[e]?`· <span style="color:var(--green)">VENCIDO ✔</span>`:``}</div>
-        <div class="d">${q(t.desc)}${a?` · Melhor: ${ji(a)}`:``}</div>
+        <button class="btn gray map-help" id="mapinfo" aria-label="Sobre o mapa">?</button>
       </div>
       <button class="btn arrow" id="next" ${e>=r.length-1?`disabled`:``}>▶</button>
     </div>
@@ -35,7 +35,10 @@
       <button class="btn extra" id="chapter"><img src="${w(`trophy`)}"><span>Bônus</span>${Ye()?`<i class="badge">!</i>`:``}</button>
       <button class="btn extra" id="patrol"><img src="${w(`patrol`)}"><span>Patrulha</span><small>${Ze()>=12?`Cheio!`:Ai(Ze())}</small>${Ze()>=1?`<i class="badge">!</i>`:``}</button>
     </div>
-  </div>`),Y(`#prev`,()=>{g.mapSelected=Math.max(0,e-1),_(),ki()}),Y(`#next`,()=>{e+1>=g.mapsUnlocked?L(`error`):(g.mapSelected=e+1,_(),ki())}),Y(`#play`,()=>yi.startRun()),Y(`#event`,()=>Aa()),Y(`#chapter`,()=>ha()),Y(`#patrol`,()=>ga()),Y(`#missions`,()=>ba()),Y(`#challenges`,()=>ka());let o=K.querySelector(`#next`);o&&e+1>=g.mapsUnlocked&&e<r.length-1&&(o.disabled=!1,o.innerHTML=`<img class="ico" src="${w(`lock`)}">`)}var Ai=e=>e<1?`${Math.floor(e*60)}m`:`${Math.floor(e)}h${String(Math.floor(e%1*60)).padStart(2,`0`)}`,ji=e=>`${Math.floor(e/60)}:${String(Math.floor(e%60)).padStart(2,`0`)}`;function Mi(e,t=!1){return t?`<div class="head-row"><button class="btn gray" id="back">◀ Voltar</button><h2>${e}</h2></div>`:`<h2>${e}</h2>`}var Ni=e=>(e.currency===`gem`?g.crystals:g.scraps)>=e.cost;function Pi(){Oi(`heroes`,`<div class="screen">${Mi(`ROBÔS`)}<div class="content"><div class="grid">${e.map(e=>{let t=g.heroes.includes(e.id),n=g.hero===e.id;return`<div class="card ${n?`sel`:``}" data-id="${e.id}">
+  </div>`),Y(`#prev`,()=>{g.mapSelected=Math.max(0,e-1),_(),ki()}),Y(`#next`,()=>{e+1>=g.mapsUnlocked?L(`error`):(g.mapSelected=e+1,_(),ki())}),Y(`#play`,()=>yi.startRun()),Y(`#mapinfo`,()=>{X(`<h2>MAPA ${e+1}</h2><div class="pix" style="font-size:10px;color:var(--gold)">${q(t.name)}</div>
+      <div class="note">${q(t.desc)}</div>
+      <div class="note">${T(`clock`)} Melhor tempo: <b>${a?ji(a):`ainda não jogado`}</b></div>
+      <button class="btn green" id="ok" style="width:100%">OK</button>`),Y(`#ok`,()=>Z())}),Y(`#event`,()=>Aa()),Y(`#chapter`,()=>ha()),Y(`#patrol`,()=>ga()),Y(`#missions`,()=>ba()),Y(`#challenges`,()=>ka());let o=K.querySelector(`#next`);o&&e+1>=g.mapsUnlocked&&e<r.length-1&&(o.disabled=!1,o.innerHTML=`<img class="ico" src="${w(`lock`)}">`)}var Ai=e=>e<1?`${Math.floor(e*60)}m`:`${Math.floor(e)}h${String(Math.floor(e%1*60)).padStart(2,`0`)}`,ji=e=>`${Math.floor(e/60)}:${String(Math.floor(e%60)).padStart(2,`0`)}`;function Mi(e,t=!1){return t?`<div class="head-row"><button class="btn gray" id="back">◀ Voltar</button><h2>${e}</h2></div>`:`<h2>${e}</h2>`}var Ni=e=>(e.currency===`gem`?g.crystals:g.scraps)>=e.cost;function Pi(){Oi(`heroes`,`<div class="screen">${Mi(`ROBÔS`)}<div class="content"><div class="grid">${e.map(e=>{let t=g.heroes.includes(e.id),n=g.hero===e.id;return`<div class="card ${n?`sel`:``}" data-id="${e.id}">
       <img class="robot" src="${ln(e.id,3)}" alt="">
       <div class="t">${q(e.name)}</div>
       <div class="s">${q(e.title)}</div>
