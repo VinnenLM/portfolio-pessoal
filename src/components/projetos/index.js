@@ -93,6 +93,23 @@ const projetos = [
     tema: { c1: "#c58bff", c2: "#1a1040", on: "#1a1040", logoBg: "#1a1040" },
   },
   {
+    titulo: "Scrapmageddon",
+    categoria: "jogo",
+    descricao:
+      "Jogo de sobrevivência contra hordas (estilo survivor) em que um robô do bem enfrenta robôs corrompidos, feito em TypeScript com Canvas e empacotado para Android com Capacitor. Toda a pixel art é gerada por código: 6 heróis, 8 inimigos e 6 chefes animados. 6 mapas com chefe, 8 armas com 6 níveis, baús, elites e hordas, sucata para comprar robôs e melhorias na oficina, inventário com itens por raridade, analógico de toque, mira automática e sons gerados por código.",
+    link: `${process.env.PUBLIC_URL}/scrapmageddon/`,
+    jogar: true,
+    extra: {
+      texto: "Baixar APK",
+      icone: "fa-solid fa-download",
+      link: `${process.env.PUBLIC_URL}/downloads/Scrapmageddon.apk`,
+      download: true,
+    },
+    logo: img("scrapmageddon.png"),
+    tags: ["TypeScript", "Canvas", "Capacitor", "Android"],
+    tema: { c1: "#f2b233", c2: "#3a1a10", on: "#1a1210", logoBg: "#1a1210" },
+  },
+  {
     titulo: "Pawchemy",
     categoria: "jogo",
     descricao:
