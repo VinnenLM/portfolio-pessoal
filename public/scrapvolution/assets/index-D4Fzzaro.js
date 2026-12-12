@@ -35,9 +35,11 @@
     <div class="map-card">
       <button class="btn arrow" id="prev" ${i===0?`disabled`:``}>◀</button>
       <div class="panel info">
-        <div class="t">MAPA ${i+1} · ${J(a.name)}</div>
+        <div class="t">MAPA ${i+1}</div>
+        <div class="mname">${J(a.name)}</div>
         <img class="boss-thumb" src="${Fn(o.id,2)}" alt="">
-        <div class="d">Chefe: <b style="color:#ff8a7a">${J(o.name)}</b> ${h.cleared[i]?`· <span style="color:var(--green)">VENCIDO ✔</span>`:``}</div>
+        <div class="d">Chefe: <b style="color:#ff8a7a">${J(o.name)}</b></div>
+        <div class="d won" style="color:${h.cleared[i]?`var(--green)`:`var(--dim)`}">${h.cleared[i]?`VENCIDO ✔`:`ainda não vencido`}</div>
         <button class="btn gray map-help" id="mapinfo" aria-label="Sobre o mapa">?</button>
       </div>
       <button class="btn arrow" id="next" ${i>=r.length-1?`disabled`:``}>▶</button>
