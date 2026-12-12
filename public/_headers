@@ -19,6 +19,6 @@
 /pugzzle/*
   Cache-Control: no-cache
 
-# Scrapmageddon também muda a cada atualização
-/scrapmageddon/*
+# Scrapvolution também muda a cada atualização
+/scrapvolution/*
   Cache-Control: no-cache
