@@ -183,20 +183,27 @@
     <div class="note">Por hora: ${x(`scrap`)}${q(r.scraps)} · ${x(`gem`)}4 · ${x(`key`)} a cada 3h · ${x(`keyRare`)} a cada 10h · 1 item a cada 2h</div>
     <button class="btn green big" id="claimP" style="width:100%" ${Vn()?``:`disabled`}>${Vn()?`Coletar`:`Volte em ${10-Math.floor(e*60)} min`}</button>`),J(`#closeM`,()=>Z()),G.querySelector(`.modal`).addEventListener(`click`,e=>{e.target.classList.contains(`modal`)&&Z()}),J(`#claimP`,()=>{let e=Hn();e?(rr(`patrol`),L(`chest`),Y(),Jr(`PATRULHA CONCLUÍDA!`,e,()=>Y())):L(`error`)})}var Qr=`daily`,$r=e=>{let t=Math.floor(e/6e4),n=Math.floor(t/1440);return n>0?`${n}d ${Math.floor(t%1440/60)}h`:Kr(e)};function ei(e){return e.itemGrade===void 0?e.keys?.rare?{icon:`keyRare`,label:`×${e.keys.rare}`,color:`#4fb6ff`}:e.keys?.common?{icon:`key`,label:`×${e.keys.common}`,color:`var(--cream)`}:e.crystals?{icon:`gem`,label:`${e.crystals}`,color:`#ff8fe0`}:{icon:`scrap`,label:q(e.scraps??0),color:`var(--yellow)`}:{icon:`chest`,label:p(e.itemGrade),color:u[d[e.itemGrade].rarity].color}}function ti(){let e=Qr,t=$n(e),n=Qn(e),r=t>=100,i=n=>t>=(n+1)*20&&!er(e,n);ur(`<div class="screen">${mr(`MISSÕES`)}<div class="content">
     <div class="tabs">${Wn.map(t=>`<button class="btn tab ${t.id===e?`on`:``}" data-tab="${t.id}">${t.name}${tr(t.id)?`<i class="badge">!</i>`:``}</button>`).join(``)}</div>
-    <div class="sec-row"><div class="pix">${t} / 100 PONTOS</div><div class="s" style="color:var(--dim)">${x(`clock`)} renova em ${$r(Xn(e))}</div></div>
+    <div class="sec-row m-head"><div class="pts"><span class="pix">${t} / 100 PONTOS</span><button class="btn tab help-btn" id="mhelp" aria-label="Como funcionam as missões">?</button></div><div class="s" style="color:var(--dim)">${x(`clock`)} renova em ${$r(Xn(e))}</div></div>
     <div class="mbar">
       <div class="mbar-track"><div class="mbar-fill" style="width:${t}%"></div></div>
       ${qn[e].map((t,n)=>{let r=ei(t),a=er(e,n);return`<button class="ms ${a?`ready`:i(n)?`got`:``}" data-ms="${n}" style="left:${(n+1)*20}%" ${a?``:`disabled`}>
           <img src="${b(r.icon)}">${i(n)?`<b class="ms-ok">✔</b>`:``}<span class="ms-pt">${(n+1)*20}</span><span class="ms-lb" style="color:${r.color}">${r.label}</span></button>`}).join(``)}
     </div>
-    <div class="note" style="margin-top:2px">Cada missão concluída vale 20 pontos. A cada 20 pontos, toque no prêmio para coletar.</div>
     <div class="mlist">${n.map(e=>`<div class="mission ${e.done?`done`:e.ready?`ready`:``}">
       <img src="${b(e.icon)}">
       <div class="mi"><div class="mt">${K(e.text)}</div>
         <div class="mprog"><div style="width:${e.prog/e.target*100}%"></div><span>${q(e.prog)} / ${q(e.target)}</span></div></div>
       <button class="btn ${e.ready&&!r?`green`:`gray`}" data-mis="${e.type}" ${e.ready&&!r?``:`disabled`}>${e.done?`✔`:`+20`}</button>
     </div>`).join(``)}</div>
-  </div></div>`),J(`#back`,Y),J(`[data-tab]`,e=>{Qr=e.dataset.tab,ti()}),J(`[data-mis]`,t=>{or(e)?(L(`buy`),ti()):L(`error`)}),J(`[data-ms]`,t=>{let n=qn[e].filter((t,n)=>er(e,n)).length,r=sr(e);r?(L(`chest`),ti(),Jr(n>1?`${n} PRÊMIOS DE MISSÃO!`:`PRÊMIO DE MISSÃO!`,r,()=>ti())):L(`error`)})}function ni(){let e=j.settings,t=(e,t,n)=>`<div class="row toggle"><div class="t">${t}</div><button class="btn ${n?`green`:`gray`}" id="${e}">${n?`Ligado`:`Desligado`}</button></div>`;ur(`<div class="screen">${mr(`CONFIG`)}<div class="content">
+  </div></div>`),J(`#back`,Y),J(`[data-tab]`,e=>{Qr=e.dataset.tab,ti()}),J(`#mhelp`,()=>{X(`<h2>MISSÕES</h2>
+      <div class="help">
+        <p>Há missões <b>diárias</b>, <b>semanais</b> e <b>mensais</b>. Cada aba tem 6 missões sorteadas, que ficam as mesmas até renovar.</p>
+        <p>Cada missão concluída vale <b>20 pontos</b>. A barra vai até <b>100</b>, então dá para pular uma missão.</p>
+        <p>A cada 20 pontos libera um <b>prêmio</b> na barra: sucata, cristais, chaves e, nas semanais e mensais, equipamentos.</p>
+        <p>Tocar em <b>+20</b> ou num prêmio coleta <b>tudo o que estiver pronto</b> de uma vez.</p>
+        <p>Ao renovar, o progresso e os prêmios não coletados daquele período são perdidos.</p>
+      </div>
+      <button class="btn green big" id="ok" style="margin-top:8px;width:100%">Entendi</button>`),J(`#ok`,()=>Z())}),J(`[data-mis]`,t=>{or(e)?(L(`buy`),ti()):L(`error`)}),J(`[data-ms]`,t=>{let n=qn[e].filter((t,n)=>er(e,n)).length,r=sr(e);r?(L(`chest`),ti(),Jr(n>1?`${n} PRÊMIOS DE MISSÃO!`:`PRÊMIO DE MISSÃO!`,r,()=>ti())):L(`error`)})}function ni(){let e=j.settings,t=(e,t,n)=>`<div class="row toggle"><div class="t">${t}</div><button class="btn ${n?`green`:`gray`}" id="${e}">${n?`Ligado`:`Desligado`}</button></div>`;ur(`<div class="screen">${mr(`CONFIG`)}<div class="content">
     ${t(`sound`,`Efeitos sonoros`,e.sound)}
     ${t(`music`,`Música`,e.music)}
     <div class="row toggle"><div class="grow"><div class="t">Mira automática</div><div class="s">${e.aim===`nearest`?`Atira no inimigo mais perto`:`Atira para onde o analógico aponta`}</div></div>
