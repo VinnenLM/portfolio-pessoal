@@ -53,7 +53,7 @@
       <div class="t">${q(e.name)}</div>
       <div class="s">${q(e.title)}</div>
       <div class="arsenal">${e.arsenal.map((e,t)=>`<span title="${q(i[e].name)}" class="${t===0?`start`:``}"><img src="${w(e)}"></span>`).join(``)}</div>
-      <div class="s card-stats">❤ ${e.hp} · ${T(`boot`)} ${Math.round(e.speed*100)}%${e.armor?` · 🛡 ${e.armor}`:``}</div>
+      <div class="s card-stats">${T(`heart`)} ${e.hp} · ${T(`boot`)} ${Math.round(e.speed*100)}%${e.armor?` · ${T(`armor`)} ${e.armor}`:``}</div>
       ${t?`<button class="btn ${n?`green`:``}" data-act="sel">${n?`Escolhido`:`Escolher`}</button>`:`<button class="btn ${e.currency===`gem`?`purple`:``}" data-act="buy" ${Ni(e)?``:`disabled`}>${T(e.currency===`gem`?`gem`:`scrap`)} ${J(e.cost)}</button>`}
     </div>`}).join(``)}</div></div></div>`),Y(`[data-info]`,e=>Ii(e.dataset.info)),Y(`[data-act]`,t=>{let n=t.closest(`[data-id]`).dataset.id,r=e.find(e=>e.id===n);if(t.dataset.act===`buy`){if(!Ni(r)){L(`error`);return}r.currency===`gem`?_.crystals-=r.cost:_.scraps-=r.cost,_.heroes.push(n),L(`buy`)}_.hero=n,v(),Pi()})}var Fi={cooldown:`recarga`,magnet:`alcance de coleta`,scrapGain:`sucata`,crit:`chance de crítico`,damage:`dano`,area:`área`};function Ii(t){let n=e.find(e=>e.id===t),r=Object.entries(n.bonus).map(([e,t])=>`${e===`cooldown`?`-`:`+`}${Math.round(t*100)}% ${Fi[e]??e}`);X(`<button class="modal-x" id="closeM" aria-label="Fechar">✕</button><h2>${q(n.name)}</h2>
     <div class="note" style="margin-top:0">${q(n.desc.split(`. `)[0])}.</div>
