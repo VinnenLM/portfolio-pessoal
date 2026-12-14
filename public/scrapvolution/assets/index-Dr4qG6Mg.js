@@ -140,8 +140,8 @@
     <div class="play-wrap"><button class="btn event-btn endless-btn ${Fu()?``:`locked`}" id="endless"><img src="${D(Fu()?`endless`:`lock`)}"><span>Infinito</span>${v.endlessRun?`<i class="badge">!</i>`:``}</button>
       <button class="btn big green" id="play">
         <span class="play-face"><i class="rv"></i><i class="rv"></i><i class="rv"></i><i class="rv"></i></span>
-        <span class="play-ico">${O(`play`)}</span><span class="play-col"><span class="play-txt">JOGAR</span>
-        <span class="play-cost"><span class="play-bolt">${O(`energy`)}<i></i><i></i><i></i></span>5</span></span></button>
+        <span class="play-txt">JOGAR</span>
+        <span class="play-cost"><span class="play-bolt">${O(`energy`)}<i></i><i></i><i></i></span>5</span></button>
       ${Qo(`event`)?`<button class="btn event-btn ${Tl()?`done`:``}" id="event"><img src="${D(`event`)}"><span>${Tl()?`Amanhã`:`Evento`}</span>${Tl()?``:`<i class="badge">!</i>`}</button>`:`<button class="btn event-btn locked" id="event"><img src="${D(`lock`)}"><span>Mapa ${Xo.event.map}</span></button>`}</div>
   </div>`),Q(`#prev`,()=>{v.mapSelected=Math.max(0,i-1),y(),S_()}),Q(`#next`,()=>{i+1>=v.mapsUnlocked?k(`error`):(v.mapSelected=i+1,y(),S_())}),Q(`[data-fase]`,e=>{v.stagePick={map:i,stage:+e.dataset.fase},y(),S_()}),Q(`#play`,()=>{Qe()<5?(k(`error`),Fg(!0)):document.getElementById(`enfx`)||Lg(Y.querySelector(`#play`),()=>Zh.startRun())}),Q(`#endless`,E0),Q(`#menupet`,()=>{z1=`play`,H1()}),Q(`.hero-pic img.robot`,e=>bf(e,t.id)),Q(`#mapinfo`,()=>{n0(`<h2>MAPA ${i+1}</h2><div class="pix" style="font-size:10px;color:var(--gold)">${X(a.name)}</div>
       <div class="note">${X(a.desc)}</div>
