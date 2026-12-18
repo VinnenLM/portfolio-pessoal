@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 128" preserveAspectRatio="none" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#080f23"/><stop offset=".65" stop-color="#593865"/><stop offset="1" stop-color="#101929"/></linearGradient>
+ <pattern id="crowd" width="31" height="13" patternUnits="userSpaceOnUse"><rect width="31" height="13" fill="#12152a"/><path fill="#353552" d="M0 1h6v5H0zM14 0h7v5h-7zM6 7h7v5H6zM22 6h8v6h-8z"/><path fill="#f7d486" d="M1 3h3v1H1zM24 8h4v1h-4z"/><path fill="#84efff" d="M8 9h3v1H8zM16 1h3v1h-3z"/></pattern>
+ <pattern id="light" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#eaffff"/></pattern>
+ <g id="side">
+ <path fill="url(#crowd)" d="M0 21L160 58V88H0Z"/>
+ <path stroke="#070e1e" stroke-width="6" d="M0 40L160 72M0 21L160 58M0 67L160 85"/>
+ <path stroke="currentColor" stroke-width="2" d="M0 40L160 72M0 21L160 58M0 67L160 85"/>
+ <path fill="currentColor" opacity=".17" d="M18 13L47 15L131 105H40Z"/>
+ <g transform="rotate(12 32 14)"><rect x="15" y="5" width="35" height="20" fill="#0a1122"/><rect x="18" width="29" height="14" fill="url(#light)" y="10"/></g>
+ <path fill="#202940" d="M0 72L160 88V128H0Z"/>
+ <path stroke="#3a4560" fill="none" d="M0 90L160 94M0 111L160 107M7 128L97 82M87 128L127 85M160 88V128"/>
+ <ellipse cx="80" cy="110" rx="63" ry="14" fill="#080d1b"/>
+ <ellipse cx="80" cy="107" rx="61" ry="13" fill="currentColor"/>
+ <ellipse cx="80" cy="104" rx="61" ry="13" fill="#394866" stroke="#0c162d" stroke-width="2"/>
+ <ellipse cx="80" cy="104" rx="53" ry="10" fill="#182339" stroke="currentColor" stroke-width="2"/>
+ <ellipse cx="80" cy="104" rx="43" ry="7" fill="currentColor" opacity=".26"/>
+ </g>
+</defs>
+<rect width="320" height="128" fill="url(#night)"/>
+<path fill="#18182d" d="M55 64V25H76V12H85V40H97V29H121V45H132V21H139V7H142V21H151V44H167V27H190V15H205V34H222V19H237V40H260V65Z"/>
+<path stroke="#f59069" stroke-dasharray="3 5" stroke-width="2" d="M102 33H120M170 30H188M193 20H204M134 25H148"/>
+<use xlink:href="#side" color="#39d9ff"/><use xlink:href="#side" transform="translate(320 0) scale(-1 1)" color="#ff516a"/>
+</svg>
